@@ -750,6 +750,7 @@ h1{line-height:1.18;letter-spacing:-.032em;font-variant-ligatures:no-common-liga
 @media(max-width:440px){
   .mc-gallery{grid-template-columns:repeat(2,1fr);gap:10px;row-gap:18px}
   .mc-portrait-card:nth-child(n){grid-column:auto}
+  .mc-portrait-card:nth-child(5){grid-column:1/-1;width:calc(50% - 5px);justify-self:center}
   .mc-portrait-meta h3{font-size:.82rem}
   .mc-view-cue{display:none}
 }
@@ -1562,3 +1563,203 @@ h1{line-height:1.18;letter-spacing:-.032em;font-variant-ligatures:no-common-liga
   .guiding-light .guide-quote{padding-left:18px;font-size:1.08rem;line-height:1.55}
   .guiding-light .guide-quote footer{font-size:.82rem}
 }
+
+/* The revised homepage provides complete one-line service summaries, not detail copy. */
+.offering-card--summary{cursor:default}
+.offering-card--summary .offering-preview{
+  overflow:visible;
+  white-space:normal;
+  text-overflow:clip;
+}
+
+/* Homepage hero: a calmer, more tactile editorial treatment. */
+.hero{
+  background:
+    radial-gradient(circle at 75% 46%,rgba(247,153,54,.2),transparent 34%),
+    radial-gradient(circle at 12% 34%,rgba(223,33,114,.075),transparent 32%),
+    linear-gradient(150deg,rgba(255,250,245,.94),rgba(255,244,235,.92) 62%,rgba(255,248,241,.94)),
+    url("assets/extracted/paper-texture.webp") center/850px auto repeat;
+}
+@media(min-width:801px){
+  .hero-grid{transform:translateY(-18px)}
+  .hero-copy .eyebrow{margin-bottom:22px;line-height:1.5}
+  .hero-copy .eyebrow:before{
+    content:"";
+    display:block;
+    width:42px;
+    height:2px;
+    margin-bottom:17px;
+    background:linear-gradient(90deg,var(--orange),var(--gold));
+  }
+  .hero h1{font-size:clamp(3rem,3.1vw,3.5rem);line-height:1.1;letter-spacing:-.035em}
+  .hero-lede{max-width:55ch;line-height:1.65}
+  .hero-logo-stage:before{
+    content:"";
+    position:absolute;
+    inset:11%;
+    border:1px solid rgba(96,56,19,.15);
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(255,248,241,.46),rgba(255,248,241,.12) 62%,transparent 72%);
+    box-shadow:0 26px 76px rgba(96,56,19,.08);
+    pointer-events:none;
+  }
+  .hero-copy .scroll-cue{
+    position:relative;
+    left:auto;
+    bottom:auto;
+    transform:none;
+    display:inline-flex;
+    align-items:center;
+    gap:14px;
+    margin-top:34px;
+    color:var(--brown);
+    font-size:.64rem;
+    font-weight:600;
+    letter-spacing:.22em;
+  }
+  .hero-copy .scroll-cue i{width:48px;height:1px;margin:0;background:linear-gradient(90deg,var(--orange),transparent)}
+}
+@media(max-width:800px){
+  .hero{
+    background:
+      radial-gradient(circle at 105% 25%,rgba(223,33,114,.1),transparent 35%),
+      radial-gradient(circle at -8% 88%,rgba(247,153,54,.14),transparent 34%),
+      linear-gradient(155deg,rgba(255,250,245,.94),rgba(253,240,228,.91) 58%,rgba(255,248,241,.94)),
+      url("assets/extracted/paper-texture.webp") center/700px auto repeat;
+  }
+}
+@media(max-width:560px){
+  .hero h1{max-width:12ch;font-size:clamp(2.7rem,11vw,3.3rem);line-height:1.07}
+}
+
+/* The photographic hero supplies its own light areas: no wash or logo medallion. */
+.hero{
+  background:var(--cream) url("assets/generated/hero-damask-cinema-v3.webp") center 46%/cover no-repeat;
+}
+.hero:before{display:none}
+.hero-logo-stage:before,.hero-logo-stage .hero-halo{display:none}
+.hero .eyebrow{color:#8b361b;text-shadow:0 1px 10px rgba(255,248,241,.32)}
+.hero h1 em{color:#c94320}
+.hero-lede{
+  max-width:37ch;
+  margin:14px 0 22px;
+  color:#4d2b1d;
+  font-family:"Caveat", "Cormorant Garamond", cursive;
+  font-size:clamp(1.5rem,2.25vw,2rem);
+  font-weight:600;
+  line-height:1.17;
+  letter-spacing:.005em;
+  text-shadow:0 1px 8px rgba(255,248,241,.25);
+}
+.hero-lede span{
+  background:linear-gradient(transparent 70%,rgba(249,175,77,.42) 70%,rgba(249,175,77,.42) 92%,transparent 92%);
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+}
+.hero .button-ghost{color:#81371e;border-color:#a74724}
+.hero .button-ghost:hover{color:#fff}
+.section-flower{transition:opacity .65s ease,filter .65s ease}
+.hero-in-view .section-flower{opacity:.48;filter:brightness(.76) saturate(1.35) drop-shadow(0 10px 28px rgba(96,56,19,.25))}
+@media(max-width:800px){
+  .hero{background-position:9% center}
+  .hero-in-view .section-flower{opacity:.36}
+}
+@media(max-width:800px) and (orientation:portrait){
+  .hero{
+    background-image:url("assets/generated/hero-damask-cinema-mobile-v1.webp");
+    background-position:center center;
+  }
+  .hero-logo-stage{display:none}
+}
+@media(min-width:561px) and (max-width:800px) and (orientation:portrait){
+  .hero{background-size:100% 100%}
+}
+@media(max-width:560px){
+  .hero:after{display:none}
+  .hero-lede{max-width:30ch;margin:24px 0 0;font-size:clamp(1.25rem,5.3vw,1.45rem);line-height:1.25}
+  .hero-in-view .flower-bottom-left{left:-125px;bottom:-55px}
+}
+
+/* Icon-only navigation and a typographic hero without a second logo. */
+.site-header .nav-brand img{
+  width:74px;
+  height:68px;
+  transform:scale(1.25);
+  transform-origin:left center;
+  object-fit:contain;
+  mix-blend-mode:multiply;
+  filter:none;
+}
+.hero-grid{display:block}
+.hero-copy{width:min(100%,1060px)}
+.hero h1{
+  max-width:1020px;
+  font-size:clamp(3.55rem,5.25vw,5.65rem);
+  line-height:1.045;
+  letter-spacing:-.045em;
+}
+.hero-lede{
+  display:flex;
+  flex-direction:column;
+  max-width:790px;
+  margin:26px 0 26px;
+  color:#513b32;
+  font-family:var(--sans);
+  font-size:1.02rem;
+  font-weight:400;
+  line-height:1.5;
+  letter-spacing:0;
+  text-shadow:none;
+}
+.hero-lede span{background:none}
+.hero-lede strong{
+  display:block;
+  margin-top:3px;
+  color:#9b3f22;
+  font-family:var(--serif);
+  font-size:clamp(1.45rem,2.15vw,1.95rem);
+  font-weight:500;
+  line-height:1.25;
+}
+@media(min-width:801px){
+  .hero-copy .scroll-cue{margin-top:20px}
+}
+@media(max-width:800px){
+  .site-header .nav-brand img{width:68px;height:62px;transform:scale(1.2)}
+  .hero-copy{max-width:740px;margin-inline:auto}
+  .hero h1{max-width:100%;font-size:clamp(3.2rem,6.7vw,4.25rem)}
+  .hero-lede{align-items:center;max-width:640px;margin:22px auto 24px;text-align:center}
+}
+@media(max-width:560px){
+  .hero-copy{width:100%;align-items:flex-start;text-align:left}
+  .hero h1{max-width:12ch;font-size:clamp(2.7rem,11vw,3.3rem);line-height:1.07}
+  .hero-lede{align-items:flex-start;max-width:31ch;margin:24px 0 0;font-size:.91rem;line-height:1.55;text-align:left}
+  .hero-lede strong{margin-top:8px;font-size:1.3rem;line-height:1.3}
+}
+
+/* Crop only the official lotus artwork from the transparent full-logo SVG. */
+.site-header .nav-brand .nav-icon-crop{display:block;position:relative;width:80px;height:62px;overflow:hidden}
+.site-header .nav-brand .nav-icon-crop img{
+  position:absolute;
+  top:-33px;
+  left:50%;
+  width:167px;
+  height:auto;
+  max-width:none;
+  transform:translateX(-50%);
+  mix-blend-mode:normal;
+  filter:none;
+}
+@media(max-width:800px){
+  .site-header .nav-brand .nav-icon-crop{width:70px;height:55px}
+  .site-header .nav-brand .nav-icon-crop img{top:-28px;width:146px}
+}
+
+/* Micro-animation support */
+.offering-card,.connect-card,.purpose-card{transition:transform .22s var(--ease-out),box-shadow .22s ease,border-color .22s ease}
+.button{transition:background 180ms ease,border-color 180ms ease,color 180ms ease,transform 180ms var(--ease-out)}
+@media(hover:hover) and (pointer:fine){
+  .offering-card:hover,.connect-card:hover,.purpose-card:hover{box-shadow:0 20px 56px rgba(96,56,19,.14)}
+  .trustee-card:hover .trustee-photo img{transform:scale(1.04)}
+}
+@media(max-width:800px){.offering-card,.connect-card,.purpose-card{transition:none}}

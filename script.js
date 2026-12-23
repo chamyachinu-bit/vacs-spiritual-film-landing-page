@@ -30,15 +30,12 @@ if(opening){
 }
 
 const offerings = [
-  {name:"Spiritual Classes and Programs",icon:"spiritual-growth.png",text:"Ease mental stress and emotional turmoil while gaining deeper clarity about life and its purpose. Through guided methods of self-reflection and self-study, you can strengthen your inner self, build resilience, and connect with your core—your true self beyond external identities. Experience powerful processes designed to expand awareness and cognition, helping you grow, enhance, and upgrade yourself into a more balanced and conscious version of who you are."},
-  {name:"Heartful Listening",icon:"guidance-support.png",text:"A service to provide relief wherein trained Listeners receive your expression. This is a confidential and free-from-judgement platform to express yourself openly, to trusted and trained Listeners. It declutters the mind to regain clarity and helps one feel light and free from within by letting go of the unnecessary baggage."},
-  {name:"Heart-Centred Yog by Maitri Oorja",icon:"inner-awareness.png",text:"A dedicated space specially for members of the film and entertainment industry to slow down, reconnect, and return within. Combining mindful movement, conscious breathing, and effective meditation techniques, the sessions help cultivate body awareness, release tension, and deepen the connection to the present moment."},
-  {name:"Skills Training Programs",icon:"creative-expression.png",text:"Diverse range of skill-based training programs, immersive sessions, and exclusive masterclasses designed to nurture talent and build professional excellence. These programs are conducted by invited faculty, industry experts, and accomplished professionals who bring with them rich experience, practical insights, and real-world knowledge. These programs help develop and strengthen skills in various creative disciplines and empower with confidence, craft, and competence required to grow in the chosen field."},
-  {name:"Value Based Performances, Plays and Films",icon:"storytelling.png",text:"A platform to bring together established and upcoming, like-hearted individuals from the fraternity to collaborate on meaningful plays, films and performances which are rooted in strong values to encourage positivity and a deeper sense of purpose in the audience. We present stories which awaken hearts, inspire friendships and nurtures a better more compassionate and values-driven society."},
-  {name:"Fellowship Program",icon:"cultural-roots.png",text:"In a world full of competition and chaos an upcoming artist often finds it to be intimidating and demotivating to continue to express their art. This fellowship programme inspires, helps and supports true artists to stay motivated towards their journey of creating art and expressing their talent."},
-  {name:"VACS Events",icon:"film-media.png",text:"Bringing together individuals from various fields of the industry through events such as movie screenings and discussions, creating opportunities to connect and bond over the true essence of art. Our aim is to return to the roots, stay grounded in the truth and ensure that amidst the material world we stay connected in the deeper artistic as well as human values."},
-  {name:"VACS Awards",icon:"emotional-harmony.png",text:"Recognising and honouring individuals, artists and groups who create meaningful art that has a positive impact on the human mind, crediting those who produce work which not only reflects excellence in the craft but also inspires society in a constructive and uplifting way. We celebrate artists who perform and express their art in a unique manner while contributing positively to the cultural fabric of society."},
-  {name:"VACS Collaborations",icon:"community.png",text:"Meaningful collaborations with esteemed institutions of the film and entertainment industry to integrate our offerings for the wellbeing of their faculty."}
+  {name:"Transform the Self",icon:"spiritual-growth.png",text:"Perfect launchpad to begin the essential internal-correction"},
+  {name:"High-Five to Life",icon:"guidance-support.png",text:"5-step approach for a fulfilling life"},
+  {name:"Open Thursdays",icon:"community.png",text:"Come as you are, leave lighter"},
+  {name:"LOCA Light",icon:"inner-awareness.png",text:"3-month intervention for overall well-being"},
+  {name:"Meditate to Create",icon:"emotional-harmony.png",text:"Gateway to the world of mediation"},
+  {name:"PanchAadhaar",icon:"cultural-roots.png",text:"3-day residential program at transformation center"}
 ];
 
 const trustees = [
@@ -90,11 +87,9 @@ function closeInitiativeDialog(){
 }
 offerings.forEach((item,index)=>{
   const article=document.createElement("article");
-  article.className="offering-card reveal";
+  article.className="offering-card offering-card--summary reveal";
   article.style.setProperty("--delay",`${(index%3)*55}ms`);
-  article.innerHTML=`<button class="offering-toggle" type="button" aria-haspopup="dialog"><span class="offering-head"><img src="assets/icons/${item.icon}" width="116" height="116" alt=""></span><h3>${item.name}</h3><p class="offering-preview">${item.text}</p><span class="offering-action">Read more <span aria-hidden="true">→</span></span></button>`;
-  const trigger=article.querySelector(".offering-toggle");
-  trigger.addEventListener("click",()=>openInitiativeDialog(item,trigger));
+  article.innerHTML=`<div class="offering-toggle"><span class="offering-head"><img src="assets/icons/${item.icon}" width="116" height="116" alt=""></span><h3>${item.name}</h3><p class="offering-preview">${item.text}</p></div>`;
   offeringGrid.append(article);
 });
 if(initiativeDialog){
@@ -217,6 +212,8 @@ const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{i
 document.querySelectorAll(".reveal,.bloom-decor").forEach(element=>revealObserver.observe(element));
 const sections=[...document.querySelectorAll("main section[id]")],navAnchors=[...document.querySelectorAll(".nav-links>a")];
 const activeObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)navAnchors.forEach(link=>link.classList.toggle("active",link.hash===`#${entry.target.id}`))}),{rootMargin:"-30% 0px -62%"});sections.forEach(section=>activeObserver.observe(section));
+const heroFlowerObserver=new IntersectionObserver(entries=>document.body.classList.toggle("hero-in-view",entries[0].isIntersecting),{threshold:0});
+heroFlowerObserver.observe(document.querySelector("#hero"));
 let ticking=false;
 function paintScroll(){
   const max=document.documentElement.scrollHeight-innerHeight,reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,mobile=innerWidth<=800;
@@ -286,3 +283,46 @@ const config=window.VACS_FORM_CONFIG||{};if(config.enabled&&config.endpoint){con
 const dialogEyebrow=document.querySelector("#intent-dialog .eyebrow");if(dialogEyebrow)dialogEyebrow.textContent="Connect with us";
 const consentCopy=document.querySelector("#intent-form .consent span");if(consentCopy)consentCopy.textContent="I consent to being contacted about this enquiry.";
 document.querySelector("#year").textContent=new Date().getFullYear();
+
+// Micro-animations
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  // Magnetic buttons — subtly follow cursor
+  document.querySelectorAll(".button").forEach(btn=>{
+    btn.addEventListener("mousemove",e=>{
+      const r=btn.getBoundingClientRect();
+      const x=(e.clientX-r.left-r.width/2)*0.28;
+      const y=(e.clientY-r.top-r.height/2)*0.28;
+      btn.style.transform=`translate(${x}px,${y}px)`;
+    });
+    btn.addEventListener("mouseleave",()=>{btn.style.transform=""});
+  });
+
+  // 3D card tilt on hover
+  document.querySelectorAll(".offering-card,.connect-card,.purpose-card").forEach(card=>{
+    card.addEventListener("mousemove",e=>{
+      const r=card.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width-0.5;
+      const y=(e.clientY-r.top)/r.height-0.5;
+      card.style.transform=`perspective(700px) rotateY(${x*7}deg) rotateX(${-y*7}deg) translateZ(6px)`;
+    });
+    card.addEventListener("mouseleave",()=>{card.style.transform=""});
+  });
+
+  // Staggered child reveals inside grids
+  const gridObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.querySelectorAll(":scope > *:not(.reveal)").forEach((child,i)=>{
+        child.style.opacity="0";child.style.transform="translateY(14px)";child.style.transition=`opacity .5s ${i*60}ms ease,transform .5s ${i*60}ms ease`;
+        setTimeout(()=>{child.style.opacity="";child.style.transform="";child.style.transition=""},500+i*60+200);
+      });
+      gridObserver.unobserve(entry.target);
+    }
+  }),{threshold:.1,rootMargin:"0px 0px -40px"});
+  document.querySelectorAll(".offering-grid,.connect-grid,.pillars,.purpose-grid").forEach(g=>gridObserver.observe(g));
+
+  // Cursor ambient glow
+  const glow=document.createElement("div");
+  glow.style.cssText="position:fixed;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(239,90,42,.07),transparent 70%);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:left .18s ease,top .18s ease;will-change:left,top";
+  document.body.appendChild(glow);
+  document.addEventListener("mousemove",e=>{glow.style.left=e.clientX+"px";glow.style.top=e.clientY+"px"},{passive:true});
+}
