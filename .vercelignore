@@ -4,9 +4,14 @@
 .DS_Store
 Thumbs.db
 *.log
-work/
+work/vacs-experience-prototype/node_modules/
+work/vacs-experience-prototype/.astro/
+work/vacs-experience-prototype/dist/
 tmp/
 uploads/
+apps-script/
+gallery/all.html
+gallery/full-gallery.css
 scraps/
 legacy/
 gallery.zip
