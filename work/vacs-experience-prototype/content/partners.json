@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "approval": "User explicitly requested the supplied partner images be shown locally on 2026-11-03.",
+  "sourceFolder": "D:/VACS WEBSITE/Our Collabrators",
+  "items": [
+    { "name": "Media & Entertainment Skills Council (MESC)", "image": "/assets/partners/partner-3.webp", "source": "IMG_2022.PNG", "width": 797, "height": 600, "style": "mesc" },
+    { "name": "ICE Global Experiences", "image": "/assets/partners/partner-1.webp", "source": "IMG_2020.PNG", "width": 900, "height": 506, "style": "ice" },
+    { "name": "Aurgannic Films", "image": "/assets/partners/partner-2.webp", "source": "IMG_2021.JPG.jpeg", "width": 900, "height": 506, "style": "films" }
+  ]
+}

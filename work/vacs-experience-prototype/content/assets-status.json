@@ -1,0 +1,24 @@
+{
+  "existingModel": {
+    "title": "LUMIERE BROS CAMERA",
+    "url": "https://sketchfab.com/3d-models/lumiere-bros-camera-9f8e0e0ec04c41869fbf1b026bec1782",
+    "api": "https://api.sketchfab.com/v3/models/9f8e0e0ec04c41869fbf1b026bec1782",
+    "checked": "2026-11-03",
+    "isDownloadable": false,
+    "licenseVerified": false,
+    "used": false
+  },
+  "originalModel": {
+    "type": "Original browser-native vintage projector",
+    "referenceScope": "User-supplied watermarked images used for silhouette reference only; no pixels or meshes imported.",
+    "elements": [
+      "rounded charcoal body",
+      "brass and optical lens",
+      "two perforated rotating reels",
+      "continuous animated film path",
+      "moving gears, rollers and shuttle",
+      "tripod"
+    ],
+    "note": "Original stylized projector with illustrative moving mechanisms, not a replica of a named historic machine. See tests/projector-revision-contract.md for reviewed external candidates and limits. No external model or paid asset was admitted."
+  }
+}

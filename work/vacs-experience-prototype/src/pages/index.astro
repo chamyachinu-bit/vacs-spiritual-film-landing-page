@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import About from '../components/About.astro';
+import Services from '../components/Services.astro';
+import Partners from '../components/Partners.astro';
+import Visionary from '../components/Visionary.astro';
+import Gallery from '../components/Gallery.astro';
+import Members from '../components/Members.astro';
+import Contribute from '../components/Contribute.astro';
+import { content } from '../data/content';
+---
+<Base home>
+ <section class="hero" id="hero" aria-labelledby="hero-title"><div class="shell hero-copy"><p class="eyebrow">{content.hero.eyebrow}</p><h1 id="hero-title">Nurturing &amp; nourishing the <em>creative mind</em> of film, televison, entertainment industry</h1><p class="hero-lede"><span>{content.hero.first}</span><strong>{content.hero.second}</strong></p><div class="hero-actions"><a class="button" href="/about-us">Know More</a><a class="button ghost" href="/our-services">Our Services</a></div><a class="text-link explore" href="#about">Explore <span aria-hidden="true">↓</span></a></div></section>
+ <About/><Visionary/><Gallery/><Services/>
+ <Partners/>
+ <Members/><Contribute/>
+ <script>import '../scripts/scene-entry';</script>
+</Base>
+<style>
+.hero{min-height:calc(100svh - 108px);display:flex;align-items:center;padding:70px 0 85px;background:var(--cream) url('/assets/generated/hero-damask-cinema-v3.webp') center 46%/cover no-repeat;overflow:hidden}.hero-copy{position:relative}.hero .eyebrow{margin-bottom:30px}.hero h1{max-width:1080px;font-size:clamp(3.6rem,5.1vw,5.8rem);line-height:1.045;letter-spacing:-.045em}.hero h1 em{color:#c94320}.hero-lede{display:grid;gap:4px;max-width:790px;margin:26px 0;color:#513b32;font-size:1.02rem}.hero-lede strong{font:400 clamp(1.45rem,2.15vw,1.95rem)/1.3 var(--serif);color:#9b3f22}.hero-actions{display:flex;gap:14px}.explore{margin-top:23px;font-size:.6rem}.partners[hidden]{display:none}.partner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:30px}.partner-grid :global(a){display:grid;place-items:center;padding:25px;position:relative}.partner-grid :global(img){filter:grayscale(1);opacity:.75;transition:filter .25s,opacity .25s}.partner-grid :global(a:after){content:'';position:absolute;inset:0;pointer-events:none;background:url('/assets/extracted/paper-texture.webp') center/250px;mix-blend-mode:multiply;opacity:.08}.partner-grid :global(a:hover img),.partner-grid :global(a:focus-visible img){filter:none;opacity:1}
+@media(max-width:900px){.hero{background-image:url('/assets/generated/hero-mobile.webp');min-height:calc(100svh - 72px);background-position:center}.hero-copy{max-width:740px}.hero h1{font-size:clamp(3rem,6.5vw,4.25rem)}.hero-lede{font-size:.95rem}}
+@media(max-width:600px){.hero{padding:100px 0 100px}.hero .eyebrow{max-width:32ch;font-size:.59rem;line-height:1.7;margin-bottom:25px}.hero h1{max-width:12ch;font-size:clamp(2.6rem,10.7vw,3.3rem);line-height:1.07}.hero-lede{margin:24px 0 0;max-width:32ch;font-size:.9rem;line-height:1.6}.hero-lede strong{font-size:1.3rem;margin-top:7px}.hero-actions,.explore{display:none}}
+</style>

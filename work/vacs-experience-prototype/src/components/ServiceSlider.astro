@@ -1,0 +1,26 @@
+---
+import {services} from '../data/content';
+---
+<section class="service-slider" aria-label="Explore our services" data-service-slider>
+ <div class="slider-track" tabindex="0" aria-label="Services slider" aria-roledescription="carousel">
+  {services.map(s=><article class="service-slide" aria-label={s.name}><div class="slide-copy"><h2>{s.name}</h2><p>{s.text}</p><a class="text-link" href={`#${s.id}`}>View service <span aria-hidden="true">→</span></a></div><div class="slide-art" aria-hidden="true"><img src={`/assets/icons/${s.icon}.png`} width="116" height="116" alt=""/></div></article>)}
+ </div>
+ <div class="slider-controls"><button type="button" data-slide-prev aria-label="Previous service">←</button><div class="slider-dots" aria-label="Choose a service">{services.map((s,i)=><button type="button" data-slide-index={i} aria-label={s.name} aria-pressed={i===0?'true':'false'}></button>)}</div><button type="button" data-slide-next aria-label="Next service">→</button></div>
+ <p class="sr-only" data-slide-status aria-live="polite">{services[0].name}</p>
+</section>
+<script>
+document.querySelectorAll<HTMLElement>('[data-service-slider]').forEach(root=>{
+ const track=root.querySelector<HTMLElement>('.slider-track')!,slides=[...track.querySelectorAll<HTMLElement>('.service-slide')],dots=[...root.querySelectorAll<HTMLButtonElement>('[data-slide-index]')],prev=root.querySelector<HTMLButtonElement>('[data-slide-prev]')!,next=root.querySelector<HTMLButtonElement>('[data-slide-next]')!,status=root.querySelector('[data-slide-status]')!;
+ let index=0,width=track.clientWidth;
+ const update=(n:number)=>{index=Math.max(0,Math.min(n,slides.length-1));dots.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));slides.forEach((s,i)=>s.inert=i!==index);prev.disabled=index===0;next.disabled=index===slides.length-1;status.textContent=slides[index].getAttribute('aria-label');};
+ const go=(n:number)=>{const target=Math.max(0,Math.min(n,slides.length-1));track.scrollTo({left:target*width,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});};
+ prev.addEventListener('click',()=>go(index-1));next.addEventListener('click',()=>go(index+1));dots.forEach((b,i)=>b.addEventListener('click',()=>go(i)));
+ track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1));}});
+ track.addEventListener('scroll',()=>{const n=Math.round(track.scrollLeft/Math.max(1,width));if(n!==index)update(n);},{passive:true});
+ const resize=new ResizeObserver(()=>{width=track.clientWidth;track.scrollTo({left:index*width,behavior:'instant'});});resize.observe(track);update(0);window.addEventListener('pagehide',()=>resize.disconnect(),{once:true});
+});
+</script>
+<style>
+.service-slider{margin-bottom:65px}.slider-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:4px 55px 4px 4px;background:#39251f}.slider-track::-webkit-scrollbar{display:none}.service-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:grid;grid-template-columns:1fr .6fr;gap:40px;align-items:center;padding:50px 60px;min-height:330px;color:var(--cream);background:radial-gradient(ellipse at 90% 0,#af75402e,transparent 60%)}.slide-copy h2{font-size:clamp(2rem,3.4vw,3.2rem);margin-bottom:20px}.slide-copy p{color:#e6d2c1;max-width:48ch;font-size:1rem;line-height:1.7}.slide-copy .text-link{margin-top:27px;color:#ffb674}.slide-art{width:200px;height:225px;display:grid;place-items:center;justify-self:center;background:var(--cream) url('/assets/extracted/paper-texture.webp') center/500px;background-blend-mode:multiply;border-radius:50% 50% 2px 2px;box-shadow:12px 10px 0 #ffffff09}.slide-art img{width:116px;height:116px;object-fit:contain}.slider-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:20px}.slider-controls>button{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;font-size:20px;color:var(--rust)}.slider-controls>button:disabled{opacity:.3;cursor:default}.slider-dots{display:flex;gap:4px}.slider-dots button{position:relative;width:30px;height:40px;border:0;background:transparent}.slider-dots button:after{content:'';position:absolute;inset:16px 11px;border-radius:50%;background:#cbb49f}.slider-dots button[aria-pressed=true]:after{background:var(--orange);inset:15px 10px}
+@media(max-width:700px){.service-slide{padding:30px 26px;grid-template-columns:1fr;gap:28px;min-height:430px}.slide-art{grid-row:1;width:115px;height:130px}.slide-art img{width:70px;height:70px}.slide-copy h2{font-size:2rem}.slider-dots button{width:23px}.slider-dots button:after{inset:16px 8px}.slider-dots button[aria-pressed=true]:after{inset:15px 7px}.slider-controls{gap:12px}}
+</style>

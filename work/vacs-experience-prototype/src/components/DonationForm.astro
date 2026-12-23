@@ -1,0 +1,109 @@
+---
+import config from '../../content/donation.json';
+---
+<section class="donation-page paper" aria-labelledby="donation-title">
+ <div class="shell donation-layout">
+  <header class="donation-heading">
+   <a href="/contribute" class="back-link"><span aria-hidden="true">←</span> Back to Contribute</a>
+   <h1 id="donation-title">Donations</h1>
+  </header>
+  <p class="preview-notice" id="donation-preview-note" role="note"><strong>Online donations coming soon.</strong> Donor details and payments are not yet available.</p>
+  <div class="donation-form" role="form" aria-label="Donation form" aria-describedby="donation-preview-note" data-donation-preview>
+   <div class="form-main">
+    <section class="amount-block" aria-labelledby="amount-heading">
+     <h2 id="amount-heading">Donation amount</h2>
+     <label class="sr-only" for="donation-amount">Donation amount in {config.currency}</label>
+     <div class="amount-stepper">
+      <span class="currency" aria-hidden="true">{config.currency}</span>
+      <input id="donation-amount" type="number" min={config.previewSliderMin} max={config.previewSliderMax} step="1" value={config.previewAmount}/>
+      <button type="button" data-amount-minus aria-label="Decrease donation amount">−</button>
+      <button type="button" data-amount-plus aria-label="Increase donation amount">+</button>
+     </div>
+     <label class="sr-only" for="donation-range">Donation amount slider in {config.currency}</label>
+     <input id="donation-range" class="amount-range" type="range" min={config.previewSliderMin} max={config.previewSliderMax} step="1" value={config.previewAmount}/>
+    </section>
+    <fieldset disabled aria-describedby="donation-preview-note">
+     <legend>Donor details</legend>
+     <div class="donor-grid">
+      <label>Donor’s name <small>As shown on the PAN card</small><input type="text" autocomplete="off"/></label>
+      <label>Donor’s PAN <small>PAN card number</small><input type="text" autocomplete="off"/></label>
+      <label>Email ID<input type="email" autocomplete="off"/></label>
+      <label>Mobile number<input type="tel" autocomplete="off"/></label>
+      <label class="wide">Address<textarea rows="2" autocomplete="off"/></label>
+      <label>City<input type="text" autocomplete="off"/></label>
+      <label>State<input type="text" autocomplete="off"/></label>
+      <label>Gender <small>Optional</small><select><option>Select</option><option>Female</option><option>Male</option><option>Prefer not to say</option></select></label>
+     </div>
+    </fieldset>
+    <div class="donation-review">
+     <div class="donation-terms"><input id="donation-agreement" type="checkbox" disabled/><div><label for="donation-agreement">I agree to the terms.</label><a href="/terms-and-conditions">Read the Terms and Conditions</a></div></div>
+     <div class="donation-actions"><button type="button" disabled>Coming Soon</button></div>
+    </div>
+   </div>
+   <aside class="donation-gratitude" aria-labelledby="gratitude-title">
+    <img src="/assets/brand/lotus-line.svg" width="400" height="400" alt=""/>
+    <h2 id="gratitude-title">Heartfelt Gratitude</h2>
+    <p>Thank you for considering a contribution.</p>
+   </aside>
+  </div>
+ </div>
+</section>
+<script>
+document.querySelectorAll<HTMLElement>('[data-donation-preview]').forEach(root=>{
+ const number=root.querySelector<HTMLInputElement>('#donation-amount')!,range=root.querySelector<HTMLInputElement>('#donation-range')!;
+ const min=Number(range.min),max=Number(range.max);
+ function update(raw:string){const n=Math.max(min,Math.min(max,Math.round(Number(raw)||min)));number.value=String(n);range.value=String(n);range.style.setProperty('--amount-progress',`${(n-min)/(max-min)*100}%`);}
+ number.addEventListener('change',()=>update(number.value));range.addEventListener('input',()=>update(range.value));root.querySelector('[data-amount-minus]')!.addEventListener('click',()=>update(String(Number(number.value)-100)));root.querySelector('[data-amount-plus]')!.addEventListener('click',()=>update(String(Number(number.value)+100)));update(number.value);
+ // No submit handler, storage or fetch: identity controls are disabled and not inside a native form.
+});
+</script>
+<style>
+.donation-page{padding-block:clamp(2rem,4vw,3.75rem) clamp(3.5rem,7vw,6rem)}
+.donation-layout{width:min(1060px,var(--shell))}
+.donation-heading{margin-bottom:1.5rem}
+.back-link{display:inline-flex;align-items:center;gap:.55rem;min-height:44px;font-size:.82rem;font-weight:600;color:var(--rust)}
+.back-link:hover,.donation-terms a:hover{text-decoration:underline;text-underline-offset:.2em}
+.donation-heading h1{font-size:clamp(2.5rem,6vw,4rem);margin-top:.2rem}
+.preview-notice{font-size:.875rem;line-height:1.5;color:#62432e;background:#f7e9d9;border-left:3px solid #b97b4f;padding:.75rem 1rem;margin-bottom:1.25rem}
+.donation-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,.46fr);align-items:start;background:#fffcf9;border:1px solid #e6d5c5;border-radius:14px;box-shadow:0 18px 45px #6038130c}
+.form-main{padding:clamp(1.25rem,4vw,2.5rem);min-width:0}
+.amount-block{padding-bottom:1.65rem;border-bottom:1px solid var(--line);margin-bottom:1.5rem}
+.amount-block h2,fieldset legend{font:400 clamp(1.5rem,2.2vw,1.9rem)/1.2 var(--serif);letter-spacing:-.025em}
+.amount-stepper{display:flex;align-items:center;max-width:28rem;min-height:55px;margin-top:1rem;border:1px solid #bda895;border-radius:7px;background:#fff}
+.amount-stepper input{appearance:textfield;width:100%;min-width:0;flex:1;padding:.5rem .65rem;border:0;background:transparent;font:600 1.3rem/1.3 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+.amount-stepper input::-webkit-inner-spin-button,.amount-stepper input::-webkit-outer-spin-button{appearance:none;margin:0}
+.amount-stepper button{width:46px;min-height:53px;flex-shrink:0;border:0;border-left:1px solid var(--line);background:#f9f0e6;font-size:1.35rem;color:var(--brown)}
+.amount-stepper button:last-child{border-radius:0 6px 6px 0}
+.amount-stepper button:hover{background:#f1dfcb}
+.currency{font-size:.74rem;font-weight:700;letter-spacing:.06em;padding-left:.9rem;color:var(--muted)}
+.amount-range{appearance:none;display:block;width:100%;max-width:28rem;height:24px;border:0;padding:0;margin:10px 0 -3px;background:linear-gradient(90deg,var(--rust) var(--amount-progress,1%),#e0cdb9 var(--amount-progress,1%)) center/100% 4px no-repeat;cursor:pointer}
+.amount-range::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border-radius:50%;background:var(--rust);border:3px solid #fff5e9;box-shadow:0 0 0 1px var(--rust)}
+.amount-range::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--rust);border:3px solid #fff5e9;box-shadow:0 0 0 1px var(--rust)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+fieldset legend{padding:0;margin-bottom:1rem}
+.donor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.95rem 1.1rem}
+.donor-grid label{font-size:.84rem;line-height:1.45;font-weight:600;color:#513b2d}
+.donor-grid small{display:block;font-size:.75rem;font-weight:400;color:var(--muted)}
+.donor-grid .wide{grid-column:1/-1}
+.donor-grid input,.donor-grid select,.donor-grid textarea{display:block;width:100%;min-height:44px;margin-top:5px;padding:8px 10px;border:1px solid #dfd2c5;border-radius:5px;background:#f8f3ed;color:var(--muted);font-size:.875rem;opacity:1;-webkit-text-fill-color:var(--muted)}
+.donor-grid textarea{resize:none}
+.donation-gratitude{margin:clamp(1rem,3vw,1.75rem) clamp(1rem,3vw,1.75rem) clamp(1rem,3vw,1.75rem) 0;padding:2.75rem 1.35rem;text-align:center;border-radius:100px 100px 7px 7px;background:#35231e;color:#fff4eb}
+.donation-gratitude img{width:62px;height:auto;margin:0 auto 1.25rem}
+.donation-gratitude h2{font-size:clamp(1.8rem,3vw,2.45rem)}
+.donation-gratitude p{margin:.7rem auto 0;color:#edcbb2;font-size:.88rem;max-width:23ch}
+.donation-review{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.2rem}
+.donation-terms{display:flex;align-items:flex-start;gap:.65rem;font-size:.82rem;line-height:1.55;color:#513b2d}
+.donation-terms input{width:17px;height:17px;margin:.15rem 0 0;flex-shrink:0}
+.donation-terms a{display:block;color:var(--rust);text-decoration:underline;text-underline-offset:.2em}
+.donation-actions{margin-top:1.15rem}
+.donation-actions button{width:100%;min-height:46px;padding:.6rem .75rem;border:1px solid #decbb8;border-radius:5px;background:#efdfcf;color:#644b38;font-size:.82rem;font-weight:600;cursor:not-allowed;opacity:1}
+@media(max-width:720px){
+ .donation-form{grid-template-columns:minmax(0,1fr)}
+ .donation-gratitude{margin:0 1.25rem 1.25rem;border-radius:7px;padding-block:1.75rem}
+}
+@media(max-width:440px){
+ .donor-grid{grid-template-columns:minmax(0,1fr)}
+ .donor-grid .wide{grid-column:auto}
+ .amount-stepper input{font-size:1.15rem}
+}
+</style>

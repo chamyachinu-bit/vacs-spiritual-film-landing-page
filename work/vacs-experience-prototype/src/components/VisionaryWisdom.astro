@@ -1,0 +1,107 @@
+---
+import wisdom from '../../content/visionary-quotes.json';
+interface Props {
+ id?: string;
+ label?: string;
+ speakers?: boolean;
+ quotes?: {text: string; attribution?: string}[];
+}
+const {id='visionary-quote-slides',label='Wisdom quotes',speakers=false,quotes=wisdom.map(text=>({text,attribution:'— Maitreya Dadashreeji'}))}=Astro.props;
+---
+<div class:list={['quote-reel',{'speaker-reel':speakers}]} data-quote-reel role="group" aria-label={label}>
+ <div class="quote-stage" id={id}>
+  {quotes.map(({text,attribution})=><figure>
+   <blockquote><p>{text}</p></blockquote>
+   {attribution&&<figcaption>{attribution}</figcaption>}
+  </figure>)}
+ </div>
+ {quotes.length>1&&<div class="quote-toolbar" hidden>
+  <button class="quote-arrow" type="button" data-step="-1" aria-label="Previous quote" aria-controls={id}>←</button>
+  {!speakers&&<div class="quote-petals" role="group" aria-label="Choose a quote">
+   {quotes.map((quote,i)=><button type="button" data-quote-index={i} aria-label={speakers&&quote.attribution?quote.attribution.replace(/^—\s*/,''):`Quote ${i+1}`} aria-controls={id} aria-current={i===0?'true':undefined}>{speakers&&quote.attribution?.replace(/^—\s*/,'')}</button>)}
+  </div>}
+  <button class="quote-arrow" type="button" data-step="1" aria-label="Next quote" aria-controls={id}>→</button>
+  <span class="sr-only" data-quote-announcement role="status"></span>
+ </div>}
+</div>
+<script>
+document.querySelectorAll<HTMLElement>('[data-quote-reel]').forEach(root=>{
+ const slides=[...root.querySelectorAll('figure')];
+ const dots=[...root.querySelectorAll<HTMLButtonElement>('[data-quote-index]')];
+ const toolbar=root.querySelector<HTMLElement>('.quote-toolbar');
+ if(!toolbar)return;
+ const status=toolbar.querySelector<HTMLElement>('[data-quote-announcement]')!;
+ const stage=root.querySelector<HTMLElement>('.quote-stage')!;
+ let index=0;
+ function select(next:number,announce=true){
+  index=(next+slides.length)%slides.length;
+  slides.forEach((slide,i)=>{
+   slide.toggleAttribute('data-active',i===index);
+   slide.setAttribute('aria-hidden',String(i!==index));
+   if(i===index)dots[i]?.setAttribute('aria-current','true');
+   else dots[i]?.removeAttribute('aria-current');
+  });
+  if(announce)status.textContent=`Quote ${index+1} of ${slides.length}. ${slides[index].innerText}`;
+ }
+ select(0,false);
+ root.dataset.enhanced='';
+ toolbar.hidden=false;
+ stage.tabIndex=0;
+ stage.setAttribute('role','group');
+ stage.setAttribute('aria-label','Current quote. Use left and right arrow keys to browse.');
+ toolbar.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button=>button.addEventListener('click',()=>select(index+Number(button.dataset.step))));
+ dots.forEach((dot,i)=>dot.addEventListener('click',()=>select(i)));
+ root.addEventListener('keydown',event=>{
+  if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+  event.preventDefault();
+  select(index+(event.key==='ArrowRight'?1:-1));
+  if(dots.includes(event.target as HTMLButtonElement))dots[index].focus();
+ });
+ let touch:{x:number;y:number}|undefined;
+ stage.addEventListener('touchstart',event=>{
+  const point=event.touches[0];
+  touch=event.touches.length===1?{x:point.clientX,y:point.clientY}:undefined;
+ },{passive:true});
+ stage.addEventListener('touchcancel',()=>{touch=undefined;},{passive:true});
+ stage.addEventListener('touchend',event=>{
+  if(!touch)return;
+  const point=event.changedTouches[0];
+  const dx=point.clientX-touch.x;
+  if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(point.clientY-touch.y))select(index+(dx<0?1:-1));
+  touch=undefined;
+ },{passive:true});
+});
+</script>
+<style>
+.quote-reel{position:relative;isolation:isolate;overflow:hidden;min-width:0;padding:clamp(1.1rem,4vw,2.75rem);color:#fff5e8;background:radial-gradient(ellipse at 50% 0%,#542d38,#2f201f 78%);border-radius:1.25rem;text-align:center}
+.quote-stage figure{margin:0;min-width:0;padding:0 0 1.2rem}
+.quote-stage figure::before{content:'“';display:block;color:#f1aa7b;font:3.6rem/.78 var(--serif);margin-bottom:.2rem}
+.quote-stage blockquote{margin:0}
+.quote-stage p{margin:0 auto;color:#fff5e8;font:italic clamp(1.25rem,2.7vw,2.05rem)/1.48 var(--serif);white-space:pre-line;max-width:39ch}
+.quote-stage figcaption{margin-top:1rem;color:#f4bd9b;font-size:.86rem}
+[data-enhanced] .quote-stage{display:grid;align-items:center;touch-action:pan-y pinch-zoom}
+[data-enhanced] figure{grid-area:1/1;visibility:hidden}
+[data-enhanced] figure[data-active]{visibility:visible;animation:quote-in .28s ease-out}
+@keyframes quote-in{from{opacity:.35;transform:translateY(4px)}}
+.quote-toolbar{display:flex;align-items:center;justify-content:center;gap:clamp(.2rem,1.3vw,.8rem);padding-top:.25rem}
+.quote-toolbar[hidden]{display:none}
+.quote-toolbar button{display:grid;place-items:center;min-height:44px;color:#ffe0cc;cursor:pointer;background:transparent}
+.quote-arrow{width:44px;border:1px solid #efad7a80;border-radius:50%;font-size:1.2rem;flex:none}
+.quote-arrow:hover{background:#efad7a25}
+.quote-petals{display:flex;justify-content:center;flex-wrap:wrap}
+.quote-petals button{width:clamp(24px,3vw,32px);border:0}
+.quote-petals button::after{content:'';display:block;width:12px;height:3px;background:#b68970}
+.quote-petals button[aria-current]::after{background:#ffd0ae;height:5px}
+.quote-toolbar button:focus-visible,.quote-stage:focus-visible{outline:2px solid #ffd0ae;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){[data-enhanced] figure[data-active]{animation:none}}
+.speaker-reel{background:transparent;color:#38251f;border:0;border-radius:0;text-align:left;padding:.2rem 0;max-width:45rem}
+.speaker-reel .quote-stage figure{border-inline-start:2px solid #b66f4b;padding:.1rem 0 .1rem clamp(.8rem,2.5vw,1.45rem)}
+.speaker-reel .quote-stage figure::before{display:none}
+.speaker-reel .quote-stage p{color:inherit;margin:0;font-size:clamp(1.02rem,1.6vw,1.28rem);line-height:1.52;max-width:58ch}
+.speaker-reel figcaption{color:#824526;margin-top:.55rem}
+.speaker-reel .quote-toolbar{justify-content:flex-start;border:0;padding-top:.35rem;gap:.15rem}
+.speaker-reel .quote-arrow{border:0;border-radius:0;color:#683821}
+.speaker-reel :is(button,.quote-stage):focus-visible{outline-color:#824526}
+.speaker-reel[data-enhanced] figure:not([data-active]){display:none}
+.speaker-reel[data-enhanced] figure[data-active]{animation:none}
+</style>

@@ -1,0 +1,17 @@
+---
+import { content } from '../data/content';
+const icons=['cultural-roots','spiritual-growth','community'];
+---
+<section class="section about paper" id="about" aria-labelledby="about-title">
+ <div class="shell about-grid">
+  <div class="about-copy"><h2 id="about-title">About Us</h2>{content.about.map(p=><p data-about-paragraph>{p}</p>)}<a class="text-link desktop-guiding" href="#dadashreeji">Know more <span aria-hidden="true">→</span></a></div>
+  <figure class="about-art"><img src="/assets/images/vacs-illustration.webp" width="1200" height="1592" loading="lazy" alt="Meditation, cinema and creative arts illustration"/></figure>
+ </div>
+ <div class="shell pillars" id="pillars" aria-label="Three Pillars">{content.pillars.map((p,i)=><article><img src={`/assets/icons/${icons[i]}.png`} width="116" height="116" alt="" loading="lazy"/><h3>{p.title}</h3><p>{p.description}</p></article>)}</div>
+ <div class="shell mobile-guiding"><a class="text-link" href="#dadashreeji">Know more <span aria-hidden="true">→</span></a></div>
+</section>
+<style>
+.about{isolation:isolate;overflow:hidden}.about-grid{display:grid;grid-template-columns:1fr .86fr;gap:clamp(30px,4.5vw,56px);align-items:center}.about-copy h2{margin-bottom:28px}.about-copy>p{color:var(--muted);line-height:1.8}.about-copy .text-link{margin-top:26px}.about-art{position:relative;margin:0;width:100%;min-width:0;max-width:500px;justify-self:center}.about-art:before{content:'';position:absolute;inset:-16px 16px 46px -16px;border:1px solid #ef5a2a4d;border-radius:50% 50% 3px 3px;pointer-events:none}.about-art img{height:570px;width:100%;object-fit:contain;background:#fff;border-radius:50% 50% 3px 3px;box-shadow:0 12px 40px #60381314}.pillars{display:grid;grid-template-columns:repeat(3,1fr);margin-top:32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);scroll-margin-top:110px}.pillars article{text-align:center;padding:24px 18px}.pillars article+article{border-left:1px solid var(--line)}.pillars img{width:38px;height:38px;object-fit:contain;margin:0 auto 10px}.pillars h3{font-size:1.3rem;line-height:1.22;margin-bottom:10px;text-wrap:balance}.pillars p{font-size:.88rem;color:var(--muted);line-height:1.6}.mobile-guiding{display:none}
+@media(max-width:900px){.about-grid{grid-template-columns:1fr;gap:26px}.about-art{width:min(100%,420px);margin:auto;order:-1}.about-art img{height:min(82vw,350px)}.pillars{margin-top:34px}.pillars h3{font-size:1.1rem}.pillars article{padding:22px 12px}.pillars p{font-size:.8rem}.desktop-guiding{display:none!important}.mobile-guiding{display:block;margin-top:24px}}
+@media(max-width:520px){.pillars{grid-template-columns:1fr}.pillars article+article{border-left:0;border-top:1px solid var(--line)}.pillars article{padding:22px 16px}.pillars h3{font-size:1.25rem}.pillars p{font-size:.9rem}}
+</style>

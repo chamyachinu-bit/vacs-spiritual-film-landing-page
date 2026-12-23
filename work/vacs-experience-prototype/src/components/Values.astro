@@ -1,0 +1,22 @@
+---
+import {content} from '../data/content';
+const artworks=['truth','righteousness','true-friendship','peace','equality','selfless-service','one-family'];
+const hindi=['सत्य','धर्म','मैत्री','शांति','समत्व','निस्वार्थ सेवा','एक परिवार'];
+const values=content.values.map((text,i)=>{const [name,translation]=text.split(' - ');return {text,name,translation,hindi:hindi[i],art:artworks[i]};});
+---
+<section class="reading-section values-section" id="values" aria-labelledby="values-title"><h2 id="values-title">Our Values</h2>
+ <div class="values-wrap" data-values><div class="value-image"><img data-value-art src="/assets/values/truth.webp" width="900" height="900" alt="Satya — Truth" loading="lazy"/></div>
+ <div class="value-options" role="radiogroup" aria-label="Our Values">{values.map((v,i)=><button class="value-option" type="button" role="radio" aria-checked={i===0?'true':'false'} tabindex={i===0?0:-1} data-value-index={i} data-value-src={`/assets/values/${v.art}.webp`} data-value-alt={`${v.name} — ${v.translation}`}><span class="value-hindi" lang="hi">{v.hindi}</span><span class="value-source">{v.text}</span></button>)}</div>
+ </div>
+</section>
+<script>
+document.querySelectorAll<HTMLElement>('[data-values]').forEach(root=>{
+ const buttons=[...root.querySelectorAll<HTMLButtonElement>('[data-value-index]')],image=root.querySelector<HTMLImageElement>('[data-value-art]')!;
+ function select(n:number){buttons.forEach((b,i)=>{b.setAttribute('aria-checked',String(i===n));b.tabIndex=i===n?0:-1;});image.src=buttons[n].dataset.valueSrc!;image.alt=buttons[n].dataset.valueAlt!;}
+ buttons.forEach((b,i)=>{b.addEventListener('click',()=>select(i));b.addEventListener('keydown',e=>{let n=i;if(e.key==='ArrowRight'||e.key==='ArrowDown')n=(i+1)%buttons.length;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')n=(i+buttons.length-1)%buttons.length;else if(e.key==='Home')n=0;else if(e.key==='End')n=buttons.length-1;else return;e.preventDefault();select(n);buttons[n].focus();});});
+});
+</script>
+<style>
+.values-section{padding:38px 0 48px;border-top:1px solid var(--line);scroll-margin-top:115px}.values-section>h2{font-size:clamp(2.3rem,4vw,3.7rem);text-align:center;margin-bottom:28px}.values-wrap{display:grid;grid-template-columns:.8fr 1.2fr;border-radius:24px;overflow:hidden;background:#2b1c18;box-shadow:0 14px 26px #6038130b}.value-image{display:grid;place-items:center;min-height:405px;background:linear-gradient(165deg,#f8ead5 45%,#e9d7bf 78%,#af9c8c);padding:18px}.value-image img{width:100%;height:100%;max-height:405px;object-fit:contain;mix-blend-mode:multiply}.value-options{display:grid;grid-template-columns:1fr 1fr;padding:16px}.value-option{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;min-height:94px;border:0;border-bottom:1px solid #ffffff1f;background:transparent;color:#c4b6ae;text-align:left;padding:15px 18px}.value-option[aria-checked=true]{background:#4b261d;color:#ffb361}.value-hindi{font:600 15px/1.4 'Nirmala UI',Mangal,sans-serif}.value-source{font:600 .65rem/1.7 var(--sans);letter-spacing:.04em;text-transform:uppercase}.value-option:focus-visible{position:relative;z-index:1;outline-offset:-3px}
+@media(max-width:650px){.values-wrap{grid-template-columns:1fr}.value-image{min-height:0;height:285px;padding:15px}.value-image img{max-height:255px}.value-options{padding:12px}.value-option{min-height:95px;padding:13px 14px}.value-source{font-size:.65rem}}
+</style>

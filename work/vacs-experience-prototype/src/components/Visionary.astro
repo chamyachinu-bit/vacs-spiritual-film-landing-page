@@ -1,0 +1,98 @@
+---
+import {content} from '../data/content';
+import VisionaryWisdom from './VisionaryWisdom.astro';
+interface Props { detailed?: boolean }
+const { detailed = false } = Astro.props;
+const chapters = detailed ? content.visionaryDetails.split(/\n(?=The Vision That Gave Birth to VACS\n|A Larger Vision: One World, One Family, One Truth\n)/).map((chapter, index) => {
+  const lines = chapter.trim().split('\n');
+  const title = index ? lines.shift() : undefined;
+  return { title, paragraphs: lines.join('\n').trim().split(/\n\s*\n/).filter(Boolean) };
+}) : [];
+const chapterIcons = ['film-media', 'community'];
+---
+{detailed && chapters.length ? <section class="visionary-profile" id="dadashreeji" aria-labelledby="visionary-title">
+ <div class="profile-intro">
+  <div class="shell profile-layout">
+   <figure class="profile-portrait">
+    <img class="portrait-photo" src="/assets/images/dadashreeji.webp" width="959" height="1400" alt="Prem Avataar Maitreya Dadashreeji"/>
+    <img class="portrait-lotus" src="/assets/brand/lotus-bloom.svg" width="400" height="400" alt=""/>
+   </figure>
+   <div class="profile-lead">
+    <p class="eyebrow">Our visionary and guiding light</p>
+    <h2 id="visionary-title">Prem Avataar<br/><img class="visionary-name" src="/assets/brand/dadashreeji-gabriola.svg" width="656" height="95" alt="Maitreya Dadashreeji"/></h2>
+    <div class="biography">{chapters[0].paragraphs.map(p=><p>{p}</p>)}</div>
+   </div>
+  </div>
+ </div>
+ <div class="profile-chapters paper">
+  <div class="shell biography chapter-flow">
+   {chapters.slice(1).map((chapter,i)=><section class="bio-chapter" aria-labelledby={`visionary-chapter-${i}`}>
+    <div class="chapter-icon" aria-hidden="true"><img src={`/assets/icons/${chapterIcons[i]}.png`} width="116" height="116" loading="lazy" alt=""/></div>
+    <div class="chapter-text">
+     <h3 id={`visionary-chapter-${i}`}>{chapter.title}</h3>
+     {chapter.paragraphs.map(p=><p>{p}</p>)}
+    </div>
+   </section>)}
+  </div>
+ </div>
+ <div class="profile-resources">
+  <div class="shell resource-grid">
+   <section class="resource-panel" id="wisdom" aria-labelledby="wisdom-title">
+    <h3 id="wisdom-title">Wisdom of Maitreya Dadashreeji</h3>
+    <VisionaryWisdom/>
+   </section>
+  </div>
+ </div>
+</section> : <section class="section visionary" id="dadashreeji" aria-labelledby="visionary-title">
+ <div class="shell visionary-layout">
+  <figure><img src="/assets/images/dadashreeji.webp" width="959" height="1400" loading="lazy" alt="Prem Avataar Maitreya Dadashreeji"/></figure>
+  <div class="copy"><p class="eyebrow">Our visionary and guiding light</p><h2 id="visionary-title">Prem Avataar<br/><img class="visionary-name" src="/assets/brand/dadashreeji-gabriola.svg" width="656" height="95" alt="Maitreya Dadashreeji"/></h2>
+   {content.visionary.map(p=><p>{p}</p>)}
+   {!detailed && <a href="/visionary" class="text-link">Visionary <span aria-hidden="true">→</span></a>}
+  </div>
+ </div>
+</section>}
+<style>
+ .profile-intro{position:relative;isolation:isolate;overflow:clip;background:radial-gradient(ellipse at 14% 25%,#634032,#35231e 58%,#2b1c18);color:#f4e4d5;padding-block:clamp(3.5rem,6vw,6rem)}
+ .profile-intro::after,.profile-chapters::after{content:'';position:absolute;z-index:-1;pointer-events:none;background:url('/assets/brand/lotus-line.svg') center/contain no-repeat;aspect-ratio:1}
+ .profile-intro::after{width:min(43vw,560px);top:-39%;right:3%;opacity:.2}
+ .profile-layout{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr);gap:clamp(2.75rem,7vw,7rem);align-items:center}
+ .profile-portrait{position:relative;width:min(100%,390px);margin:0 auto;padding:8px 8px 11px;border:1px solid #e4ad777d;border-radius:50% 50% 2px 2px / 35% 35% 2px 2px;background:#ffe5ca0b;box-shadow:0 24px 45px #170c0970}
+ .portrait-photo{width:100%;aspect-ratio:959/1400;height:auto;border-radius:inherit}
+ .portrait-lotus{position:absolute;right:-24px;bottom:-24px;width:77px;height:auto;padding:8px;border:1px solid #ce9467;border-radius:50%;background:#fff4eb;box-shadow:0 9px 20px #170c094d}
+ .profile-lead{max-width:65ch}
+ .profile-lead .eyebrow{color:#ffba80;margin-bottom:.9rem}
+ .profile-lead h2{color:#fff4eb;font-size:clamp(2.2rem,4vw,4.1rem);margin-bottom:1.65rem;text-wrap:initial}
+ h2 img.visionary-name{display:inline-block;width:min(100%,9em);height:auto;aspect-ratio:656/95;border-radius:0;object-fit:contain;vertical-align:top;margin-top:.14em}
+ .biography p{line-height:1.8;white-space:pre-line}
+ .profile-chapters{position:relative;isolation:isolate;overflow:clip;padding-block:clamp(3rem,6vw,5.75rem)}
+ .profile-chapters::after{width:min(38vw,460px);right:-10%;bottom:-21%;opacity:.19}
+ .chapter-flow{max-width:970px}
+ .bio-chapter{display:grid;grid-template-columns:68px minmax(0,1fr);gap:clamp(1.2rem,4vw,3.4rem);position:relative}
+ .bio-chapter+.bio-chapter{margin-top:clamp(2rem,4vw,3.4rem)}
+ .bio-chapter:not(:last-child)::after{content:'';position:absolute;left:33.5px;top:68px;bottom:calc(-1 * clamp(2rem,4vw,3.4rem));width:1px;background:#d6aa88;z-index:-1}
+ .chapter-icon{display:grid;place-items:center;align-self:start;aspect-ratio:1;border:1px solid #d6aa88;border-radius:50%;background:#fff3e5}
+ .chapter-icon img{width:36px;height:36px;object-fit:contain}
+ .chapter-text{max-width:69ch}
+ .bio-chapter+.bio-chapter .chapter-text{border-top:1px solid #d6aa88;padding-top:1.3rem}
+ .chapter-text h3{font-size:clamp(1.65rem,3.4vw,2.8rem);margin:.25rem 0 .85rem;color:#603813;text-wrap:initial}
+ .chapter-text p{color:var(--muted)}
+ .profile-resources{padding-block:clamp(2.25rem,5vw,4.5rem);background:#f6e9db;border-top:1px solid var(--line)}
+ .resource-grid{max-width:970px}
+ .resource-panel{min-width:0;scroll-margin-top:110px}
+ .resource-panel h3{font-size:clamp(1.6rem,3vw,2.6rem);text-wrap:balance;text-align:center;color:var(--brown);margin-bottom:clamp(1rem,3vw,1.75rem)}
+ @media(max-width:720px){
+  .profile-layout{grid-template-columns:1fr;gap:2.3rem}
+  .profile-portrait{width:min(72%,275px)}
+  .portrait-lotus{width:60px;right:-15px;bottom:-15px}
+  .profile-intro::after{width:70vw;right:-30%;top:2%}
+  .bio-chapter{display:block}
+  .bio-chapter:not(:last-child)::after{display:none}
+  .bio-chapter+.bio-chapter{border-top:1px solid #d6aa88;padding-top:1.25rem}
+  .bio-chapter+.bio-chapter .chapter-text{border:0;padding:0}
+  .chapter-icon{position:absolute;width:44px}
+  .chapter-text h3{padding-inline-start:58px;min-height:44px;margin-top:0}
+  .chapter-icon img{width:25px;height:25px}
+ }
+</style>
+<style>.visionary{background:#35231e;color:var(--cream)}.visionary-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:9%;align-items:center}.visionary figure{max-width:390px;margin:auto}.visionary img{width:100%;height:490px;object-fit:cover;object-position:top;border-radius:48% 48% 0 0}.visionary .copy{color:#decec1;font-size:.95rem}.visionary h2{color:var(--cream)}.visionary h2 em{color:#ffba6b}.visionary .eyebrow,.visionary .text-link{color:#ffba6b}.visionary .text-link{margin-top:28px}@media(max-width:700px){.visionary-layout{grid-template-columns:1fr;gap:35px}.visionary img{height:360px}.visionary figure{max-width:280px}.visionary .copy{font-size:.95rem}}</style>

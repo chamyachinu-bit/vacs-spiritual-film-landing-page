@@ -1,0 +1,16 @@
+---
+import Nav from '../components/Nav.astro';
+import Contribute from '../components/Contribute.astro';
+import '../styles/global.css';
+const {title='VACS — Cinematic experience',home=false} = Astro.props;
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><meta name="theme-color" content="#fff8f1"/><title>{title} · VACS</title><link rel="preload" href="/fonts/playfair-400.woff2" as="font" type="font/woff2" crossorigin/><link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin/>{home && <><link rel="preload" as="image" href="/assets/generated/hero-damask-cinema-v3.webp" media="(min-width:901px)"/><link rel="preload" as="image" href="/assets/generated/hero-mobile.webp" media="(max-width:900px)"/></>}</head><body>
+<noscript><style>.service-description[hidden]{display:block!important}.menu-toggle,.disclosure{display:none!important}.items{display:flex!important;position:static!important;flex-wrap:wrap;padding:0!important;gap:10px!important}.nav{height:auto!important;min-height:72px;flex-wrap:wrap;padding-bottom:12px}.nav-label{border:0!important}.nav-label>a{padding:6px!important}</style></noscript>
+<a class="skip-link" href="#main">Skip to content</a><Nav/>
+
+<main id="main"><slot/></main>
+<footer class="footer"><div class="shell footer-grid"><div><span class="footer-mark"><img src="/assets/brand/vacs-logo.svg" width="276" height="253" loading="lazy" alt="Vaishvik Adhyatmik Chitranagari Samiti"/></span><p>A Global Spiritual Film &amp; Entertainment Association guided by Maitreya Dadashreeji.</p></div><div><p class="eyebrow">Explore</p><a href="/about-us">About Us</a><a href="/visionary">Visionary</a><a href="/our-services">Our Services</a><a href="/our-members">Our Members</a><a href="/contribute">Contribute</a></div><div><p class="eyebrow">Contact</p><a href="mailto:info@vacstrust.org">info@vacstrust.org</a><a href="tel:+917400118626">+91 74001 18626</a></div></div><div class="shell footer-bottom"><a href="/terms-and-conditions">Terms and Conditions</a></div></footer>
+<Contribute dialogsOnly />
+<script>import '../scripts/site';</script>
+</body></html>
+<style>.footer{padding:55px 0 20px;background:#281c18;color:#eee0d3}.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:65px}.footer-grid>div>p:not(.eyebrow){max-width:400px;font-size:.85rem}.footer-mark{display:block;position:relative;width:125px;height:125px;border-radius:50%;background:var(--cream);margin-bottom:24px;overflow:hidden}.footer-mark img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);max-width:none;width:180px;height:auto}.footer-grid a{display:block;font-size:.85rem;margin-bottom:8px}.footer .eyebrow{color:var(--gold);margin-bottom:16px}.footer-bottom{margin-top:40px;padding-top:15px;border-top:1px solid #ffffff26;font-size:11px;color:#c8b4a3}@media(max-width:650px){.footer-grid{grid-template-columns:1fr 1fr;gap:30px}.footer-grid>div:first-child{grid-column:1/-1}}</style>

@@ -1,0 +1,25 @@
+---
+import partners from '../../content/partners.json';
+const {id='partners',title='Our Partners'}=Astro.props;
+---
+{partners.enabled && <section id={id} class="section partners paper" data-partner-section aria-labelledby={`${id}-title`}>
+ <div class="shell">
+  <div class="section-heading center"><h2 id={`${id}-title`}>{title}</h2></div>
+  <div class="partner-grid">{partners.items.map(p=><div class:list={['partner-mark',p.style]} role="img" aria-label={p.name}><img src={p.image} alt="" width={p.width} height={p.height} loading="lazy" decoding="async"/></div>)}</div>
+ </div>
+</section>}
+<script>
+document.querySelectorAll('[data-partner-section]').forEach(section=>{
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ section.classList.add('scroll-colour-ready');
+ const observer=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('in-view',entry.isIntersecting&&entry.intersectionRatio>=.45)),{threshold:[0,.45],rootMargin:'-80px 0px -8% 0px'});
+ section.querySelectorAll('.partner-mark').forEach(logo=>observer.observe(logo));
+ window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
+}
+});
+</script>
+<style>
+.partners{padding:64px 0 70px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.section-heading{margin-bottom:24px}.partner-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,5vw,70px);align-items:center}.partner-mark{position:relative;display:grid;place-items:center;min-width:0;height:220px;isolation:isolate;overflow:hidden}.partner-mark img{width:100%;max-width:310px;height:180px;object-fit:contain;mix-blend-mode:multiply;filter:none;opacity:1;transition:filter .65s ease,opacity .65s ease}.partner-mark.ice img{max-width:360px;height:220px;transform:scale(1.12)}.partner-mark.mesc img{max-width:265px;height:200px}.partner-mark:after{content:'';position:absolute;inset:0;background:url('/assets/extracted/paper-texture.webp') center/280px;mix-blend-mode:multiply;opacity:.045;pointer-events:none}.partners:global(.scroll-colour-ready) .partner-mark img{filter:grayscale(1);opacity:.82}.partners:global(.scroll-colour-ready) .partner-mark:global(.in-view) img{filter:none;opacity:1}
+@media(max-width:700px){.partners{padding:48px 0}.partner-grid{grid-template-columns:1fr;gap:12px;max-width:350px;margin:auto}.partner-mark{height:190px}.partner-mark img{height:165px;max-width:310px}.partner-mark.ice img{height:190px}.partner-mark.mesc img{height:185px;max-width:245px}}
+@media(prefers-reduced-motion:reduce){.partner-mark img{transition:none}}
+</style>

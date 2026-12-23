@@ -1,0 +1,14 @@
+---
+import {contribute} from '../data/content';
+const ways=[{id:'volunteer',title:'Volunteer',copy:contribute[1],icon:'community',intent:'volunteer'},{id:'collaborate',title:'Partner',copy:contribute[2],icon:'guidance-support',intent:'collaborate'},{id:'donate',title:'Donate',copy:contribute[3],icon:'emotional-harmony',intent:null}];
+---
+<div class="shell contribute-page">
+ <nav class="way-links" aria-label="Ways to contribute">{ways.map(w=><a href={`#${w.id}`}>{w.title}<span aria-hidden="true">↘</span></a>)}</nav>
+ {ways.map(w=><section class="way-section" id={w.id}>{w.id==='donate'&&<span id="support" aria-hidden="true"></span>}<div class="way-art" aria-hidden="true"><img src={`/assets/icons/${w.icon}.png`} width="116" height="116" alt=""/></div><div><h2>{w.title}</h2><p>{w.copy.text}</p>{w.intent?<button class="button" type="button" data-intent={w.intent}>{w.copy.action}</button>:<a class="button" href="/donate">Donation form</a>}</div></section>)}
+ <section class="member-access" id="member"><div><h2>{contribute[0].title}</h2><p>{contribute[0].text}</p></div><button class="button ghost" type="button" data-intent="member">{contribute[0].action}</button></section>
+</div>
+<style>
+.contribute-page{padding-block:35px 80px}.way-links{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:15px}.way-links a{display:flex;justify-content:space-between;padding:12px 0;color:var(--rust);border-bottom:1px solid var(--line);font-family:var(--serif);font-size:1.5rem}.way-section{display:grid;grid-template-columns:220px 1fr;gap:65px;align-items:center;max-width:950px;margin:auto;padding:60px 0;border-bottom:1px solid var(--line);scroll-margin-top:110px}.way-section h2{font-size:3rem;margin-bottom:20px}.way-section p{max-width:65ch;color:var(--muted);line-height:1.85}.way-section .button{margin-top:26px}.way-art{height:230px;display:grid;place-items:center;background:#f3e4d1;border-radius:50% 50% 2px 2px;border:1px solid #d8bda0}.way-art img{width:90px;height:90px;object-fit:contain}.member-access{display:flex;align-items:center;gap:35px;padding:50px 0 0}.member-access>div{flex:1}.member-access h2{font-size:2rem;margin-bottom:18px}.member-access p{max-width:70ch;color:var(--muted);font-size:.9rem}.member-access .button{flex-shrink:0}
+@media(max-width:650px){.way-links{gap:18px}.way-links a{font-size:1.2rem}.way-section{grid-template-columns:1fr;gap:24px;padding:40px 0}.way-art{width:120px;height:140px}.way-art img{width:66px;height:66px}.way-section h2{font-size:2.5rem}.member-access{display:block}.member-access .button{margin-top:25px}}
+.way-section{position:relative}#support{position:absolute;top:0;scroll-margin-top:110px}
+</style>

@@ -1,0 +1,136 @@
+---
+import { trustees, committee } from '../data/content';
+import crops from '../../content/portrait-crops.json';
+const positions = ['100% 8.6%','61% 0%','55.5% 21.5%','64.8% 42.3%','50% 0%','45.2% 12.6%','50% 10%','50% 0%','37.2% 9.2%','47.5% 31.7%','51.4% 1.1%','50% 24.4%'];
+const zooms = [1.05,1.45,1.55,1.55,1,1.67,1.04,1.04,1.7,1,1.2,1];
+const people = [...trustees,...committee].map((p,i)=>({...p,group:i<trustees.length?'Board of Trustees':'Managing Committee',position:positions[i],zoom:zooms[i]}));
+---
+<html lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex"/><title>VACS portrait adjuster</title></head>
+<body><main>
+ <h1>Portrait adjuster</h1>
+ <p>Click or drag a portrait to select its crop. Use the camera grid to line up the photo, then fine-tune with the sliders and copy the settings.</p>
+ <label class="guide-toggle"><input type="checkbox" id="guides" checked/> Show camera grid</label>
+ <div class="choices">
+  <label>Person <select id="person">{people.map((p,i)=>{const image=p.image.replace(/\.[^.]+$/,'');return <option value={i} data-image={image} data-crops={JSON.stringify(crops[image as keyof typeof crops])} data-position={p.position} data-zoom={p.zoom} data-group={p.group}>{p.group} — {p.name}</option>})}</select></label>
+  <label>Device <select id="device"><option value="mobile">Mobile</option><option value="laptop">Laptop</option></select></label>
+  <label>View <select id="view"><option value="circle">Circle card</option><option value="profile">Opened profile</option></select></label>
+ </div>
+ {['Board of Trustees','Managing Committee'].map(group=><section><h2>{group}</h2><div class="comparison" aria-label={group}>
+  {people.map((p,i)=>p.group===group&&<button type="button" class="comparison-view" data-person={i} aria-pressed="false"><span class="sample"><img alt=""/></span><strong>{p.name}</strong></button>)}
+ </div></section>)}
+ <div class="editor" id="crop-editor">
+  <div>
+   <label>Horizontal position <output id="x-value"></output><input type="range" id="x" min="0" max="100" step=".1"/></label>
+   <label>Vertical position <output id="y-value"></output><input type="range" id="y" min="0" max="100" step=".1"/></label>
+   <label>Zoom <output id="zoom-value"></output><input type="range" id="zoom" min="1" max="3" step=".01"/></label>
+   <button type="button" id="reset">Reset this view</button>
+  </div>
+ </div>
+ <label>Crop settings <textarea id="settings" rows="12" readonly></textarea></label>
+ <button type="button" id="copy">Copy selected view</button> <button type="button" id="copy-all">Copy all four views</button> <span id="status" role="status"></span>
+</main></body></html>
+<script>
+ const byId = <T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
+ const person=byId<HTMLSelectElement>('person'), device=byId<HTMLSelectElement>('device'), view=byId<HTMLSelectElement>('view');
+ const settings=byId<HTMLTextAreaElement>('settings');
+ const tiles=[...document.querySelectorAll<HTMLButtonElement>('.comparison-view')];
+ const inputs=['x','y','zoom'].map(id=>byId<HTMLInputElement>(id));
+ type Crop={x:number;y:number;zoom:number};
+ const edits=new Map<string,Crop>();
+ const key=(d=device.value,v=view.value)=>[person.value,d,v].join('/');
+ function defaults(v=view.value,id=person.value,d=device.value):Crop{
+  const {position,zoom,crops}=person.options[Number(id)].dataset;
+  const saved=crops&&JSON.parse(crops)[(d==='mobile'?0:2)+(v==='circle'?0:1)];
+  if(saved)return {x:saved[0],y:saved[1],zoom:saved[2]};
+  const [x,y]=(position??'50% 50%').split(' ').map(parseFloat);
+  return v==='circle'?{x,y,zoom:Number(zoom??1)}:{x:50,y:50,zoom:1};
+ }
+ function configuration(d=device.value,v=view.value,id=person.value){
+  const option=person.options[Number(id)], group=option.dataset.group;
+  const circle=v==='circle', mobile=d==='mobile';
+  const width=circle?(group==='Board of Trustees'?(mobile?164:182):(mobile?135:150)):(mobile?190:310);
+  const height=circle?width:Math.round(width*4/3*100)/100;
+  const src='/assets/responsive/'+option.dataset.image+(circle?'-card.webp':'-profile.webp');
+  const crop=edits.get([id,d,v].join('/'))??defaults(v,id,d);
+  const position=`${crop.x}% ${crop.y}%`;
+  return {name:option.text.split(' — ')[1],group,device:d,view:v,source:src,referenceFrame:{widthPx:width,heightPx:height,aspectRatio:circle?'1 / 1':'3 / 4'},objectFit:'cover',objectPosition:position,transformOrigin:position,scale:crop.zoom,positionPercent:{x:crop.x,y:crop.y}};
+ }
+ function render(){
+  const selected=configuration();
+  tiles.forEach(tile=>{
+   const c=configuration(device.value,view.value,tile.dataset.person);
+   const frame=tile.querySelector<HTMLElement>('.sample')!,photo=tile.querySelector('img')!;
+   tile.setAttribute('aria-pressed',String(tile.dataset.person===person.value&&c.device===selected.device&&c.view===selected.view));
+   frame.style.width=c.referenceFrame.widthPx+'px';frame.style.aspectRatio=c.referenceFrame.aspectRatio;frame.style.borderRadius=c.view==='circle'?'50%':'0';
+   if(photo.getAttribute('src')!==c.source)photo.src=c.source;
+   photo.style.objectPosition=photo.style.transformOrigin=c.objectPosition;
+   photo.style.transform=`scale(${c.scale})`;
+  });
+  const crop={...selected.positionPercent,zoom:selected.scale};
+  [crop.x,crop.y,crop.zoom].forEach((value,i)=>{
+   inputs[i].value=String(value);
+   byId(inputs[i].id+'-value').textContent=value+(i===2?'×':'%');
+  });
+  settings.value=JSON.stringify(selected,null,2);
+  byId('status').textContent='';
+ }
+ [person,device,view].forEach(el=>el.addEventListener('change',render));
+ tiles.forEach(tile=>tile.addEventListener('click',()=>{person.value=tile.dataset.person!;render();}));
+ const guides=byId<HTMLInputElement>('guides');
+ const updateGuides=()=>document.body.classList.toggle('hide-guides',!guides.checked);
+ guides.addEventListener('change',updateGuides);
+ updateGuides();
+ const clamp=(n:number)=>Math.round(Math.min(100,Math.max(0,n))*10)/10;
+ tiles.forEach(tile=>{
+  const sample=tile.querySelector<HTMLElement>('.sample')!;
+  let drag:{pointer:number;x:number;y:number;crop:Crop;width:number;height:number;key:string}|undefined;
+  sample.addEventListener('pointerdown',event=>{
+   if(!event.isPrimary||event.button!==0)return;
+   person.value=tile.dataset.person!;
+   render();
+   const {width,height}=sample.getBoundingClientRect();
+   drag={pointer:event.pointerId,x:event.clientX,y:event.clientY,crop:edits.get(key())??defaults(),width,height,key:key()};
+   sample.setPointerCapture(event.pointerId);
+   sample.classList.add('dragging');
+  });
+  sample.addEventListener('pointermove',event=>{
+   if(!drag||drag.pointer!==event.pointerId)return;
+   const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+   edits.set(drag.key,{x:clamp(drag.crop.x-dx/drag.width*100),y:clamp(drag.crop.y-dy/drag.height*100),zoom:drag.crop.zoom});
+   render();
+  });
+  sample.addEventListener('lostpointercapture',()=>{drag=undefined;sample.classList.remove('dragging');});
+ });
+ inputs.forEach(el=>el.addEventListener('input',()=>{
+  const [x,y,zoom]=inputs.map(el=>el.valueAsNumber);edits.set(key(),{x,y,zoom});render();
+ }));
+ byId('reset').addEventListener('click',()=>{edits.delete(key());render();});
+ async function copy(value:string){
+  try{await navigator.clipboard.writeText(value);byId('status').textContent='Copied.';}
+  catch{settings.value=value;settings.select();byId('status').textContent='Selected. Use your device’s copy command.';}
+ }
+ byId('copy').addEventListener('click',()=>copy(JSON.stringify(configuration(),null,2)));
+ byId('copy-all').addEventListener('click',()=>copy(JSON.stringify(['mobile','laptop'].flatMap(d=>['circle','profile'].map(v=>configuration(d,v))),null,2)));
+ render();
+</script>
+<style>
+ *{box-sizing:border-box}body{margin:0;background:#f8f0e6;color:#33231e;font:1rem/1.5 system-ui}main{width:min(100% - 2rem,860px);margin:2rem auto 4rem}
+ h1{font:2.5rem Georgia,serif;margin:0}.choices,.editor{display:grid;gap:1rem;margin-block:1.2rem}.choices{grid-template-columns:minmax(0,2fr) 1fr 1fr}.editor{grid-template-columns:1fr 1fr;align-items:center}
+ label{display:block;font-weight:600;margin-bottom:.65rem}output{float:right}select,input,textarea{display:block;width:100%;margin-top:.25rem}select,textarea,button{padding:.6rem;border:1px solid #b48b6d;border-radius:.4rem;background:#fffaf3;color:inherit}button{cursor:pointer;min-height:44px}input{accent-color:#894b30}
+ .stage{background:#ecddce;display:grid;place-items:center;padding:.6rem;border-radius:.5rem}#frame{max-width:100%;overflow:hidden;background:#dac7b6}img{display:block;width:100%;height:100%;object-fit:cover}
+ @media(max-width:640px){.choices{grid-template-columns:1fr 1fr}.choices label:first-child{grid-column:1/-1}.editor{grid-template-columns:1fr}}
+ .comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.comparison-view{display:grid;justify-items:center;align-content:start;gap:.7rem;min-width:0}.comparison-view[aria-pressed="true"]{outline:2px solid #894b30;outline-offset:-2px;background:#f4e4d5}.sample{display:block;max-width:100%;overflow:hidden;background:#dac7b6}.editor{grid-template-columns:1fr}
+ @media(min-width:641px){.comparison{grid-template-columns:repeat(4,minmax(0,1fr))}}
+ main{width:min(100% - 2rem,1200px);padding-bottom:1rem}
+ .editor{position:sticky;bottom:0;z-index:2;background:#f8f0e6;padding:.65rem .8rem;margin-top:1rem;border:1px solid #b48b6d}
+ .editor>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:.6rem;align-items:center}.editor label{margin:0}
+ @media(max-width:640px){.editor>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ .guide-toggle{display:flex;gap:.5rem;align-items:center}.guide-toggle input{width:auto;margin:0}
+ .sample{position:relative;cursor:grab;touch-action:none;user-select:none}.sample.dragging{cursor:grabbing}.sample img{pointer-events:none}
+ .sample::after{content:'';position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(#fff9,#fff9) 33.333% 0/1px 100%,linear-gradient(#fff9,#fff9) 66.667% 0/1px 100%,
+  linear-gradient(#fff9,#fff9) 0 33.333%/100% 1px,linear-gradient(#fff9,#fff9) 0 66.667%/100% 1px;
+  background-repeat:no-repeat;filter:drop-shadow(0 0 1px #21150f)}
+ .hide-guides .sample::after{display:none}
+</style>

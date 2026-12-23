@@ -1,0 +1,10 @@
+{
+  "paymentsEnabled": false,
+  "termsApproved": false,
+  "terms": [],
+  "currency": "INR",
+  "previewAmount": 1000,
+  "previewSliderMin": 1,
+  "previewSliderMax": 100000,
+  "note": "Local design preview only. Amount range is illustrative, not an approved donation limit. No personal-data collection or payment integration. Identity inputs and acceptance remain disabled until approved terms and a separate payment implementation."
+}

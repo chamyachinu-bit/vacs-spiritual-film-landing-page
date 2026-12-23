@@ -1,0 +1,86 @@
+{
+  "member": {
+    "title": "Become a member",
+    "description": "Tell us about your journey in the film and entertainment fraternity.",
+    "fields": [
+      {
+        "name": "industry_role",
+        "label": "Industry role",
+        "type": "text"
+      },
+      {
+        "name": "experience",
+        "label": "Years of experience",
+        "type": "text"
+      },
+      {
+        "name": "areas_of_interest",
+        "label": "Areas of interest",
+        "type": "text"
+      }
+    ]
+  },
+  "volunteer": {
+    "title": "Volunteer with us",
+    "description": "Share how you would like to offer your time and skills.",
+    "fields": [
+      {
+        "name": "skills",
+        "label": "Skills",
+        "type": "text"
+      },
+      {
+        "name": "availability",
+        "label": "Availability",
+        "type": "text"
+      },
+      {
+        "name": "preferred_contribution",
+        "label": "Preferred contribution",
+        "type": "text"
+      }
+    ]
+  },
+  "collaborate": {
+    "title": "Collaborate with us",
+    "description": "Introduce your organisation or creative proposal.",
+    "fields": [
+      {
+        "name": "organization",
+        "label": "Organisation",
+        "type": "text"
+      },
+      {
+        "name": "collaboration_type",
+        "label": "Collaboration type",
+        "type": "text"
+      },
+      {
+        "name": "proposal_summary",
+        "label": "Proposal summary",
+        "type": "textarea"
+      }
+    ]
+  },
+  "support": {
+    "title": "Support the mission",
+    "description": "Tell us how you would like to support the mission.",
+    "fields": [
+      {
+        "name": "support_type",
+        "label": "Type of support",
+        "type": "text"
+      },
+      {
+        "name": "preferred_contact_method",
+        "label": "Preferred contact method",
+        "type": "select",
+        "options": [
+          "Email",
+          "Phone",
+          "WhatsApp"
+        ]
+      }
+    ]
+  }
+}

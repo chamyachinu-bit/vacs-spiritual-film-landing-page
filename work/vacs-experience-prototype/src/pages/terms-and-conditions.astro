@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import terms from '../../content/terms-of-use.json';
+const [documentTitle,...paragraphs]=terms;
+const isHeading=(text:string)=>/^\d+\.\s*[A-Z]/.test(text)&&text.length<95;
+---
+<Base title="Terms and Conditions"><PageHeader title="Terms and Conditions"/><div class="shell terms-copy">
+ <article class="terms-document">
+  <h2>{documentTitle}</h2>
+  {paragraphs.map(text=>isHeading(text)?<h3>{text}</h3>:<p>{text}</p>)}
+ </article>
+ <a class="button ghost" href="/donate">Back to donations</a>
+</div></Base>
+<style>.terms-copy{padding-block:clamp(2rem,5vw,4rem) clamp(3rem,7vw,6rem);max-width:850px}.terms-document{overflow-wrap:anywhere}.terms-copy h2{font-size:2.3rem;margin-bottom:22px}.terms-copy h3{margin:2rem 0 .7rem}.terms-copy p{color:var(--muted);line-height:1.8;white-space:pre-line}.terms-copy .button{margin-top:30px}</style>
