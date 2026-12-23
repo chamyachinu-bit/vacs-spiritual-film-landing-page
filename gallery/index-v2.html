@@ -32,6 +32,7 @@ if(new URLSearchParams(location.search).get("embed")==="1"){
   document.head.append(embedTheme);
 }
 const sources=Array.from({length:16},(_,i)=>({src:`Image ${i+1}.jpg`,alt:`Gallery moment ${i+1}`}));
+for(let i=sources.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sources[i],sources[j]]=[sources[j],sources[i]];}
 const gallery=document.querySelector("#gallery"),canvas=document.querySelector("#filmCanvas"),ctx=canvas.getContext("2d"),status=document.querySelector("#status"),accessible=document.querySelector("#accessibleGallery"),live=document.querySelector("#galleryLive"),reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const pictures=sources.map((item,i)=>{const img=new Image;img.addEventListener('load',draw,{once:true});img.src=item.src;img.alt=item.alt;const button=document.createElement("button");button.type="button";button.textContent=`Show ${item.alt}`;button.dataset.index=i;accessible.append(button);return img});
 let offset=0,last=0,dragging=false,hovering=false,startX=0,lastMoveTime=0,inertia=0,dpr=1,W=0,H=0,announced=-1;
