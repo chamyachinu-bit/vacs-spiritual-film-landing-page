@@ -1,0 +1,48 @@
+---
+import { programGroups } from '../../data/programs';
+const ogee='M0 1V.36C0 .23 .1 .19 .2 .155C.33 .11 .45 .08 .5 0C.55 .08 .67 .11 .8 .155C.9 .19 1 .23 1 .36V1Z';
+---
+<div class="corridor" data-corridor>
+ <svg width="0" height="0" class="defs" aria-hidden="true"><clipPath id="corridor-ogee" clipPathUnits="objectBoundingBox"><path d={ogee}/></clipPath></svg>
+ <div class="view" tabindex="0" role="region" aria-label="Services corridor"><div class="walk">
+  <header class="bay entrance"><div class="arch"><div><img src="/assets/services/stock/cover.webp" width="1920" height="1200" alt="A temple beside the Ganges at Rishikesh, with hills behind" style="object-position:62% 60%"/></div></div><h1>Our Services</h1></header>
+  {programGroups.map(g=><section class="wing" aria-labelledby={`corridor-${g.id}`}>
+   <h2 id={`corridor-${g.id}`}>{g.title}</h2>
+   {g.items.map(s=><article class="bay"><div class="arch"><div><img src={`/assets/services/stock/${s.image}.webp`} width={s.width} height={s.height} alt={s.alt} loading="lazy" style={`object-position:${s.focus}`}/></div></div><div class="copy"><h3>{s.name}</h3>{s.tagline&&<p class="tagline">{s.tagline}</p>}{s.text.map(p=><p>{p}</p>)}{s.terms.length>0&&<p class="tagline">{s.terms.join(', ')}</p>}</div></article>)}
+  </section>)}
+ </div></div>
+</div>
+<script>
+document.querySelectorAll<HTMLElement>('[data-corridor]').forEach(root=>{
+ const view=root.querySelector<HTMLElement>('.view')!,walk=root.querySelector<HTMLElement>('.walk')!,photos=[...root.querySelectorAll<HTMLElement>('.arch')],header=document.querySelector<HTMLElement>('.site-header')!;
+ const wide=matchMedia('(min-width:901px) and (min-height:560px) and (prefers-reduced-motion:no-preference)');
+ let travel=0,top=0,centres:number[]=[],queued=false;
+ const draw=()=>{queued=false;if(!travel)return;const x=Math.max(0,Math.min(travel,scrollY-top));walk.style.transform=`translate3d(${-x}px,0,0)`;
+  photos.forEach((p,i)=>{const d=(centres[i]-x-innerWidth/2)/innerWidth;p.style.setProperty('--slide',`${Math.max(-1,Math.min(1,d))*-9}%`);});};
+ const measure=()=>{
+  if(!root.offsetHeight)return;
+  root.classList.toggle('is-walking',wide.matches);walk.style.transform='';
+  if(!wide.matches){travel=0;root.style.height='';return;}
+  view.scrollLeft=0;travel=walk.scrollWidth-view.clientWidth;root.style.height=`${view.offsetHeight+travel}px`;top=root.getBoundingClientRect().top+scrollY-header.offsetHeight;
+  const left=walk.getBoundingClientRect().left;centres=photos.map(p=>{const r=p.getBoundingClientRect();return r.left-left+r.width/2;});draw();
+ };
+ addEventListener('scroll',()=>{if(!queued&&travel){queued=true;requestAnimationFrame(draw);}},{passive:true});
+ view.addEventListener('keydown',e=>{if(travel&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();scrollBy({top:(e.key==='ArrowRight'?1:-1)*innerWidth*.6,behavior:'smooth'});}});
+ new ResizeObserver(measure).observe(view);wide.addEventListener('change',measure);document.fonts.ready.then(measure);
+});
+</script>
+<style>
+.defs{position:absolute}.corridor{position:relative;background:#e9b985}
+.view{height:calc(100svh - var(--head));min-height:560px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;background:linear-gradient(180deg,#8f4a2a 0,#c9824f 9%,#efc698 30%,#f3d0a5 62%,#e2ab76 calc(100% - 62px),#5a2b1a calc(100% - 62px),#35180f 100%)}
+.is-walking .view{position:sticky;top:var(--head);overflow:hidden}
+.walk{display:flex;width:max-content;height:100%;will-change:transform}.wing{display:flex;height:100%}
+.bay{position:relative;display:flex;align-items:flex-end;gap:54px;height:100%;padding:0 70px 0 96px;box-sizing:border-box}
+.bay:before{content:'';position:absolute;left:0;top:0;bottom:46px;width:42px;background:linear-gradient(90deg,#8a4527,#d99a66 30%,#f5d3a9 48%,#c98350 75%,#7d3c22);box-shadow:0 22px 0 -4px #7d3c22,18px 0 34px #6b301a40}
+.arch{position:relative;flex:none;height:min(76%,620px);aspect-ratio:.72;margin-bottom:62px;padding:16px 16px 0;background:linear-gradient(#ffe3bb,#d18a52);clip-path:url(#corridor-ogee)}
+.arch>div{height:100%;overflow:hidden;clip-path:url(#corridor-ogee);background:#5a2b1a}.arch img{width:124%;max-width:none;height:100%;margin-left:-12%;object-fit:cover;transform:translateX(var(--slide,0))}
+.entrance{gap:70px;padding-right:110px}.entrance .arch{height:min(86%,720px)}.entrance h1{align-self:center;max-width:4.5em;font-size:clamp(4rem,9vw,8.5rem);line-height:.98;color:#4a1f12}
+.wing>h2{align-self:center;width:min(480px,78vw);padding:0 60px 40px 100px;box-sizing:content-box;font-size:clamp(2.6rem,4.4vw,4.2rem);color:#4a1f12}
+.copy{align-self:center;width:430px;padding-bottom:62px}.copy h3{margin-bottom:14px;font-size:clamp(2.1rem,3vw,2.9rem);color:#3d170c}.copy p{font-size:.95rem;line-height:1.65;color:#4a2a1c}.copy p+p{margin-top:.75em}.copy .tagline{font:400 1.2rem/1.4 var(--serif);color:#8c2f16}
+.wing:last-child .bay:last-child .copy{width:560px}
+@media(max-width:900px),(max-height:559px){.view{height:auto;min-height:0;scroll-snap-type:x mandatory;background:linear-gradient(180deg,#b86f42 0,#efc698 16%,#f3d0a5 70%,#e2ab76 100%)}.walk,.wing{align-items:stretch;height:auto}.bay{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:22px;width:88vw;padding:34px 24px 40px 44px;scroll-snap-align:start;height:auto}.bay:before{width:18px;bottom:0}.arch,.entrance .arch{height:auto;width:min(100%,300px);aspect-ratio:.86;margin:0 auto}.copy,.wing:last-child .bay:last-child .copy{align-self:auto;width:auto;padding:0}.entrance{padding-right:24px}.entrance h1{font-size:3.6rem}.wing>h2{width:62vw;padding:0 20px 0 34px;scroll-snap-align:center}}
+</style>

@@ -1,0 +1,26 @@
+---
+import { programGroups } from '../../data/programs';
+---
+<div class="story paper" data-story>
+ <header><h1>Our Services</h1><img src="/assets/services/stock/cover-painted.webp" width="1400" height="565" alt="Watercolour of a temple beside the Ganges at Rishikesh"/></header>
+ {programGroups.map(g=><section class={g.id} aria-labelledby={`story-${g.id}`}><h2 id={`story-${g.id}`}>{g.title}</h2><div class="leaves">{g.items.map(s=><article><img src={`/assets/services/stock/${s.image}-painted.webp`} width="1000" height="700" alt={`Watercolour: ${s.alt}`} loading="lazy"/><div><h3>{s.name}</h3>{s.tagline&&<p class="tagline">{s.tagline}</p>}{s.text.map(p=><p>{p}</p>)}{s.terms.length>0&&<p class="tagline">{s.terms.join(', ')}</p>}</div></article>)}</div></section>)}
+</div>
+<script>
+document.querySelectorAll<HTMLElement>('[data-story]').forEach(root=>{
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ root.classList.add('is-live');
+ const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-in');seen.unobserve(e.target);}}),{threshold:.18});
+ root.querySelectorAll('header,article').forEach(a=>seen.observe(a));
+});
+</script>
+<style>
+@property --soak{syntax:'<percentage>';inherits:false;initial-value:120%}
+.story{overflow:hidden;text-align:center}.story header{position:relative;padding-top:clamp(28px,6vh,64px)}.story h1{font-size:clamp(3.4rem,8vw,7.4rem);line-height:1;color:#5c2a17}
+.story header img{width:min(1240px,112vw);max-width:none;height:auto;margin:4px 0 0 50%;translate:-50%}
+.story img{--soak:120%;mask-image:radial-gradient(circle at 50% 55%,#000 calc(var(--soak) - 22%),transparent var(--soak));transition:--soak 2.4s cubic-bezier(.25,.6,.3,1)}.is-live :is(header,article):not(.is-in) img{--soak:0%}
+.story section{width:min(1220px,100% - 80px);margin:auto;padding:70px 0 90px}.story h2{max-width:17ch;margin:0 auto 70px;color:#5c2a17}
+.leaves{display:grid;grid-template-columns:1fr 1fr;gap:80px 90px;align-items:start}.individual article:nth-child(even){margin-top:170px}.individual article:nth-child(odd):not(:first-child){margin-top:-90px}
+.story article img{width:100%;height:auto}.story article>div{padding:14px 12px 0}.story h3{margin-bottom:12px;font-size:clamp(2rem,3vw,2.8rem);color:#5c2a17}.story p{max-width:56ch;margin-inline:auto;line-height:1.75;color:#5f4a3e}.story p+p{margin-top:.8em}.story .tagline{font:400 1.25rem/1.45 var(--serif);color:var(--rust)}
+.collective .leaves{grid-template-columns:repeat(3,1fr);gap:54px}.collective h3{font-size:1.9rem}.collective p{font-size:.95rem}.collective .tagline{font-size:1.12rem}
+@media(max-width:900px){.story section{width:calc(100% - 44px);padding:40px 0 60px}.story h2{margin-bottom:36px}.leaves,.collective .leaves{grid-template-columns:1fr;gap:60px}.individual article:nth-child(n){margin-top:0}.story header img{width:125vw}}
+</style>
