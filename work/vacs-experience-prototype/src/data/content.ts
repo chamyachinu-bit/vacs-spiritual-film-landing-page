@@ -28,11 +28,14 @@ const pillars = pillarText.split(/\n\s*\n/).map(s => {
   const [title, ...description] = s.trim().replace(/^\d\)\s*/, '').split('\n');
   return { title: title.trim(), description: description.join(' ').trim() };
 });
-const serviceRows = rows.filter(r => Number(r[0]) >= 13 && Number(r[0]) <= 18);
-export const services = serviceRows.map((r, i) => {
-  const [name, ...text] = r[4].trim().split('\n');
-  return { id: `service-${i}`, name: name.trim(), text: text.join(' ').trim(), icon: ['spiritual-growth', 'guidance-support', 'community', 'inner-awareness', 'emotional-harmony', 'cultural-roots'][i] };
-});
+export const services = [
+  { id: 'service-0', icon: 'spiritual-growth',    name: 'Lights · Action · Pause',   text: 'A pre-recorded guided meditative process designed to bring together and align the entire creative workforce with peace and positivity. This daily practice creates a moment to pause amidst the hustle, establishes connection with oneself and the team, and prepares everyone for a productive and fulfilling day.' },
+  { id: 'service-1', icon: 'guidance-support',    name: 'Meditate to Create',         text: 'You work hard to perfect your craft. But what do you do to nurture the mind that gives birth to it? Explore the world of meditation to strengthen your craft and creation. Learn a powerful scientifically validated meditation, specially designed for the current time by Maitreya Dadashreeji.' },
+  { id: 'service-2', icon: 'inner-awareness',     name: 'The Inner Frame',            text: 'Know Yourself. Transform Yourself. A unique self-discovery experience designed to help you reflect upon your inner self, understand your current state of mind and recognise the journey towards becoming your higher, transformed self.' },
+  { id: 'service-3', icon: 'community',           name: 'Direct Your Life',           text: 'Envision it. Create it. Elevate it. A transformative workshop offering a fresh perspective on life through five simple, practical and profound insights to help you move forward with an empowered mindset.' },
+  { id: 'service-4', icon: 'emotional-harmony',   name: 'PanchAadhaar',               text: 'Five fundamental spiritual treasures to empower an artist. A step-by-step journey of inner transformation to discover your truth, awaken your creativity, and express it with purpose. SHVAAS · SHUDDHI · SWARA · SATYA · SAMARPAN' },
+  { id: 'service-5', icon: 'cultural-roots',      name: 'Beyond the Spotlight',       text: 'Step away from your routine and immerse yourself in two days of peace, nature and self-discovery at the Peace Service Center. Slow down, unwind and give yourself the space to reset your mind, body and soul. Reconnect with practices that nurture your inner well-being through a powerful process designed by Maitreya Dadashreeji.' },
+];
 export const content = {
   hero: {
     eyebrow: rows.find(r => r[0] === '1')![4],
