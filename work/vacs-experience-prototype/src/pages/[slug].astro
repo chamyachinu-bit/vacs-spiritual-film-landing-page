@@ -6,13 +6,14 @@ import ContributionWays from '../components/ContributionWays.astro';
 import Visionary from '../components/Visionary.astro';
 import VisionMission from '../components/VisionMission.astro';
 import Values from '../components/Values.astro';
+import ServicesPage from '../components/ServicesPage.astro';
 import { architecture, content } from '../data/content';
 export function getStaticPaths(){return architecture.filter(p=>p.href!=='/').map(p=>({params:{slug:p.href.slice(1)},props:{page:p}}))}
 const {page}=Astro.props;
 const title=page.href==='/about-us'?'About Us':page.name;
 const chapters=[['introduction','Our story'],['pillars','Pillars'],['vision-mission','Vision & Mission'],['values','Values'],['why-vacs','Why VACS']];
 ---
-<Base title={title}><PageHeader title={title}/>
+<Base title={title}>{page.href!=='/our-services'&&<PageHeader title={title}/>}
 {page.href==='/about-us'?
  <div class="shell about-page" data-about-chapters>
   <nav class="chapter-index" aria-label="About chapters">{chapters.map(([id,label])=><a href={`#${id}`}>{label}</a>)}<a class="chapter-services" href="/our-services">Our Services <span aria-hidden="true">↗</span></a></nav>
@@ -24,7 +25,7 @@ const chapters=[['introduction','Our story'],['pillars','Pillars'],['vision-miss
   </div>
  </div>:
 page.href==='/visionary'?<div id="introduction"><Visionary detailed/></div>:
-page.href==='/our-services'?<section class="services-coming paper" id="service-index" aria-labelledby="services-coming-title"><div class="shell coming-inner"><img src="/assets/brand/lotus-line.svg" width="400" height="400" alt=""/><h2 id="services-coming-title">Coming Soon</h2><p>We are a cooking a balanced recipe for your mental well being</p></div></section>:
+page.href==='/our-services'?<ServicesPage/>:
 page.href==='/our-members'?<MemberDirectory/>:<ContributionWays/>}
 </Base>
 <script>
@@ -37,11 +38,6 @@ document.querySelectorAll<HTMLElement>('[data-about-chapters]').forEach(root=>{
 });
 </script>
 <style>
-.services-coming{padding:clamp(2rem,6vw,5rem) 0}
-.coming-inner{text-align:center;max-width:850px;padding:clamp(2rem,5vw,4.25rem) 1rem;border-block:1px solid var(--line)}
-.coming-inner img{width:clamp(52px,8vw,84px);height:auto;margin:0 auto .75rem}
-.coming-inner h2{color:var(--brown)}
-.coming-inner p{color:var(--muted);margin:.85rem auto 0;max-width:45ch}
 .about-page{display:grid;grid-template-columns:180px minmax(0,1fr);gap:70px;padding-block:40px 85px}.chapter-index{align-self:start;position:sticky;top:125px;display:grid;gap:3px;padding-top:10px}.chapter-index a{padding:10px 0;font-size:.82rem;color:var(--muted);border-bottom:1px solid var(--line)}.chapter-index a:hover{color:var(--rust)}.chapter-index .chapter-services{display:flex;justify-content:space-between;color:var(--rust);margin-top:15px;border:0}.about-reading{min-width:0;max-width:830px}.reading-section{padding:34px 0 45px;scroll-margin-top:110px}.reading-section+.reading-section{border-top:1px solid var(--line)}.reading-section h2{font-size:clamp(2rem,3vw,2.8rem);margin-bottom:25px}.reading-section>p{line-height:1.9;color:var(--muted)}.reading-section h3{font-size:1.45rem;margin-bottom:12px}.reading-section article p{font-size:.95rem;line-height:1.8;color:var(--muted)}.pillar-details{display:grid;gap:30px}.pillar-details article{display:grid;grid-template-columns:45px 1fr;gap:22px;align-items:start}.pillar-details img{width:44px;height:44px;object-fit:contain}.vision-mission{display:grid;gap:30px}.vision-mission article{padding-left:24px;border-left:1px solid #c9a47b;scroll-margin-top:125px}.values-lines{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.values-lines p{margin:0;padding:15px 0;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:1.2rem;color:var(--brown)}.why-list{display:grid;grid-template-columns:1fr 1fr;gap:30px 35px}.why-list article{padding-top:18px;border-top:1px solid var(--line)}.services-page{padding-block:45px 85px}.services-page>section>h2{font-size:2.7rem;margin-bottom:18px}.pending-note{font-size:.85rem;color:var(--muted);margin-bottom:30px}.service-index{display:grid;grid-template-columns:1fr 1fr;gap:0 55px}.service-index article{display:flex;gap:23px;padding:28px 0;border-top:1px solid var(--line);scroll-margin-top:120px}.service-index img{width:44px;height:44px;object-fit:contain;flex-shrink:0}.service-index h3{font-size:1.6rem;margin-bottom:13px}.service-index p{color:var(--muted);font-size:.95rem;line-height:1.7}
 @media(max-width:900px){.about-page{grid-template-columns:1fr;gap:15px}.chapter-index{position:static;display:flex;gap:20px;overflow:auto;white-space:nowrap}.chapter-index a{flex-shrink:0}.chapter-index .chapter-services{margin-top:0}.reading-section{padding-top:25px}}
 @media(max-width:600px){.about-page,.services-page{padding-top:25px}.values-lines,.why-list,.service-index{grid-template-columns:1fr}.pillar-details article{gap:15px;grid-template-columns:35px 1fr}.pillar-details img{width:35px;height:35px}.reading-section>p{font-size:.95rem}.service-index article{gap:17px}.service-index h3{font-size:1.4rem}}
