@@ -58,7 +58,7 @@ export const formDefinitions = forms;
 export const contribute = [
   { intent: 'member', title: 'Become a member', text: "Join our community and help drive our mission forward. As a member, you'll play a vital role in sustaining our work, connecting with like-minded individuals, and directly contributing to lasting positive change.", action: 'Begin your journey' },
   { intent: 'volunteer', title: 'Volunteer', text: 'Lend your time, energy, and passion to our sessions, programs, and events. Experience the joy of giving back firsthand while helping us create impactful, engaging, and memorable experiences for your industry.', action: 'Offer your service' },
-  { intent: 'collaborate', title: 'Collabarte with us', text: revised('Contribute') || 'To partner for holistic well-being of your institution, school, university, production house, platform, or independent organisation, reach out to us today.', action: 'Create together' },
+  { intent: 'collaborate', title: 'Collaborate with us', text: revised('Contribute') || 'To partner for holistic well-being of your institution, school, university, production house, platform, or independent organisation, reach out to us today.', action: 'Create together' },
   { intent: 'support', title: 'Donate and help', text: 'Donate as your heart guides you, and help fuel our vision to transform lives and shape the industry. Your contribution can create meaningful, lasting, and systemic change.', action: 'Offer your support' },
 ];
 // The section row above contains a heading; preserve the explicit approved collaboration copy.

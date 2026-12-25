@@ -2,7 +2,7 @@
 import Members from './Members.astro';
 import Partners from './Partners.astro';
 import FamilyDirectory from './FamilyDirectory.astro';
-const tabs=[['trustees','Board of Trustees'],['committee','Managing Committee'],['collaborators','Our Collaborators'],['vacs-family','VACS Family']];
+const tabs=[['trustees','Board of Trustees'],['collaborators','Our Collaborators'],['vacs-family','VACS Family']];
 ---
 <div class="shell directory-shell" data-member-directory>
  <nav class="directory-tabs" aria-label="Member categories">{tabs.map(([id,label])=><a href={`#${id}`} data-directory-tab={id}>{label}</a>)}</nav>
