@@ -6,9 +6,9 @@ const ogee='M0 1V.36C0 .23 .1 .19 .2 .155C.33 .11 .45 .08 .5 0C.55 .08 .67 .11 .
  <svg width="0" height="0" class="defs" aria-hidden="true"><clipPath id="corridor-ogee" clipPathUnits="objectBoundingBox"><path d={ogee}/></clipPath></svg>
  <div class="view" tabindex="0" role="region" aria-label="Services corridor"><div class="walk">
   <header class="bay entrance"><div class="arch"><div><img src="/assets/services/stock/cover.webp" width="1920" height="1200" alt="A temple beside the Ganges at Rishikesh, with hills behind" style="object-position:62% 60%"/></div></div><h1>Our Services</h1></header>
-  {programGroups.map(g=><section class="wing" aria-labelledby={`corridor-${g.id}`}>
+  {programGroups.map(g=><section class="wing" data-item={g.id} aria-labelledby={`corridor-${g.id}`}>
    <h2 id={`corridor-${g.id}`}>{g.title}</h2>
-   {g.items.map(s=><article class="bay"><div class="arch"><div><img src={`/assets/services/stock/${s.image}.webp`} width={s.width} height={s.height} alt={s.alt} loading="lazy" style={`object-position:${s.focus}`}/></div></div><div class="copy"><h3>{s.name}</h3>{s.tagline&&<p class="tagline">{s.tagline}</p>}{s.text.map(p=><p>{p}</p>)}{s.terms.length>0&&<p class="tagline">{s.terms.join(', ')}</p>}</div></article>)}
+   {g.items.map(s=><article class="bay" data-item={s.id}><div class="arch"><div><img src={`/assets/services/stock/${s.image}.webp`} width={s.width} height={s.height} alt={s.alt} loading="lazy" style={`object-position:${s.focus}`}/></div></div><div class="copy"><h3>{s.name}</h3>{s.tagline&&<p class="tagline">{s.tagline}</p>}{s.text.map(p=><p>{p}</p>)}{s.terms.length>0&&<p class="tagline">{s.terms.join(', ')}</p>}</div></article>)}
   </section>)}
  </div></div>
 </div>

@@ -1,0 +1,55 @@
+---
+// A lotus bud drawn in light fans open, then becomes a camera iris onto the page.
+// Plays once per visit on the home page. Add ?intro=1 to the address to replay it.
+---
+<div class="opener" aria-hidden="true"><canvas></canvas></div>
+<script is:inline>
+(()=>{
+ const html=document.documentElement,box=document.currentScript.previousElementSibling;
+ if(!html.classList.contains('opening')){box.remove();return;}
+ const canvas=box.firstElementChild,c=canvas.getContext('2d');
+ const finish=()=>{html.classList.remove('opening');box.remove();removeEventListener('resize',size);inputs.forEach(n=>removeEventListener(n,skip));};
+ const inputs=['pointerdown','keydown','wheel','touchmove'];
+ let W,H,k,start=0,openAt=0,skipped=false,photoReady=false;
+ const size=()=>{const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=W*d;canvas.height=H*d;c.setTransform(d,0,0,d,0,0);k=Math.min(W,H)*.0019;};
+ const skip=()=>{skipped=true;};
+ const petal=new Path2D('M0 0C-48-52-42-122 0-152C42-122 48-52 0 0Z'),inner=new Path2D('M0 0C-30-33-26-77 0-95C26-77 30-33 0 0Z');
+ const clamp=n=>Math.max(0,Math.min(1,n)),part=(t,a,b)=>clamp((t-a)/(b-a)),ease=n=>n*n*(3-2*n),out=n=>1-Math.pow(1-n,3),mix=(a,b,n)=>a+(b-a)*n;
+ const photo=new Image();photo.onload=photo.onerror=()=>{photoReady=true;};photo.src=matchMedia('(min-width:901px)').matches?'/assets/generated/hero-damask-cinema-v3.webp':'/assets/generated/hero-mobile.webp';
+ const flower=(path,angles,scale,paint)=>angles.forEach((a,i)=>{c.save();c.rotate(a);c.scale(scale,scale);paint(path,i);c.restore();});
+ const frame=now=>{
+  if(!start)start=now;
+  const t=now-start;
+  // Open once the bloom is complete and the hero photo is there; never wait longer than 1.4s for it.
+  if(!openAt&&(skipped||(t>1750&&(photoReady||t>3150))))openAt=now;
+  const line=out(part(t,80,800)),fan=ease(part(t,560,1500)),fill=part(t,620,1450),iris=openAt?clamp((now-openAt)/1150):0,grow=iris*iris*iris;
+  c.globalCompositeOperation='source-over';c.globalAlpha=1;
+  const room=c.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.hypot(W,H)*.55);room.addColorStop(0,'#5a2717');room.addColorStop(1,'#1d0c07');c.fillStyle=room;c.fillRect(0,0,W,H);
+  const glow=c.createRadialGradient(W/2,H/2,0,W/2,H/2,k*270);glow.addColorStop(0,`rgba(255,196,110,${.42*line})`);glow.addColorStop(1,'rgba(255,160,70,0)');c.fillStyle=glow;c.fillRect(0,0,W,H);
+  c.save();c.translate(W/2,H/2+76*k*(1-fan));
+  const turn=grow*1.1,cover=Math.hypot(W,H)/2/(88*k),scale=k*mix(1,cover,grow)*(1-.06*Math.sin(Math.PI*clamp(iris*3)));
+  const outer=[...Array(9)].map((_,i)=>(i-4)*mix(.055,Math.PI*2/9,fan)+turn),mid=outer.map(a=>a+Math.PI/9*fan);
+  if(iris>0){
+   // Rings of the iris trail behind the opening, then the bloom itself is cut out of the dark.
+   [1.34,1.16].forEach((s,n)=>flower(petal,outer.map(a=>a-turn*(.35+n*.2)),scale*s,p=>{c.strokeStyle=`rgba(255,196,120,${.3*(1-iris)+.12})`;c.lineWidth=1.2/scale;c.stroke(p);}));
+   c.globalCompositeOperation='destination-out';c.globalAlpha=clamp(iris*3.2);flower(petal,outer,scale,p=>{c.fillStyle='#000';c.fill(p);});c.globalCompositeOperation='source-over';
+  }
+  const solid=1-clamp(iris*3.2);
+  if(solid>0){
+   c.globalAlpha=fill*solid*.92;flower(petal,outer,scale,(p,i)=>{const g=c.createLinearGradient(0,0,0,-152);g.addColorStop(0,'#ffc46b');g.addColorStop(.5,'#ef5a2a');g.addColorStop(1,i%2?'#df2172':'#c92c4b');c.fillStyle=g;c.fill(p);});
+   c.globalAlpha=part(t,1050,1600)*solid;flower(inner,mid,scale*1.02,p=>{const g=c.createLinearGradient(0,0,0,-95);g.addColorStop(0,'#fff1cf');g.addColorStop(1,'#f79936');c.fillStyle=g;c.fill(p);});
+  }
+  c.globalAlpha=1;c.setLineDash([340*line,340]);flower(petal,outer,scale,p=>{c.strokeStyle='#ffdca4';c.lineWidth=mix(1.6,2.6,grow)/scale;c.stroke(p);});c.setLineDash([]);
+  c.restore();
+  if(iris>.42)html.classList.remove('opening');
+  if(iris>=1)finish();else requestAnimationFrame(frame);
+ };
+ size();addEventListener('resize',size);inputs.forEach(n=>addEventListener(n,skip,{passive:true}));
+ requestAnimationFrame(frame);
+ // If the tab is throttled or anything goes wrong, never leave the page covered.
+ setTimeout(()=>{if(box.isConnected&&!document.hidden)finish();},7000);
+})();
+</script>
+<style>
+.opener{display:none;position:fixed;inset:0;z-index:300;cursor:pointer}.opener:has(canvas){display:block}.opener canvas{display:block;width:100%;height:100%}
+</style>

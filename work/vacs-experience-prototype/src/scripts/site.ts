@@ -40,7 +40,7 @@ form.addEventListener('submit',e=>e.preventDefault());
 const serviceMap=document.querySelector<HTMLElement>('.services-map');
 if(serviceMap){
  const reconnect=()=>{const r=serviceMap.getBoundingClientRect();if(!r.width||!r.height)return;
-   all<SVGPathElement>('[data-service-line]').forEach((line,i)=>{const b=q<HTMLButtonElement>(`.service-select[data-service="${i}"]`).getBoundingClientRect();
+   all<SVGPathElement>('[data-service-line]').forEach((line,i)=>{const b=q<HTMLAnchorElement>(`.service-select[data-service="${i}"]`).getBoundingClientRect();
      const start=line.getAttribute('d')!.match(/^M\s+([\d.]+)\s+([\d.]+)/);if(!start)return;
      const sx=Number(start[1]),sy=Number(start[2]),left=i<3;
      const x=((left?b.right+7:b.left-7)-r.left)/r.width*1000,y=(b.top+b.height/2-r.top)/r.height*600;
@@ -51,18 +51,19 @@ if(serviceMap){
 }
 
 function selectService(index:number){
-  all<HTMLButtonElement>('.service-select').forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===index));q(`#service-description-${i}`).toggleAttribute('hidden',i!==index);});
+  all<HTMLAnchorElement>('.service-select').forEach((b,i)=>{b.classList.toggle('is-current',i===index);q(`#service-description-${i}`).toggleAttribute('hidden',i!==index);});
   all<SVGPathElement>('[data-service-line]').forEach((line,i)=>line.classList.toggle('selected',i===index));
   window.dispatchEvent(new CustomEvent('vacs:service-change',{detail:index}));
 }
-all<HTMLButtonElement>('.service-select').forEach(b=>b.addEventListener('click',()=>selectService(Number(b.dataset.service))));
-window.addEventListener('vacs:service-select',((e:CustomEvent<number>)=>selectService(e.detail)) as EventListener);
+// Pointing at a service previews it; clicking it, or its petal on the 3D lotus, opens Our Services.
+all<HTMLAnchorElement>('.service-select').forEach(b=>['pointerenter','focus'].forEach(n=>b.addEventListener(n,()=>selectService(Number(b.dataset.service)))));
+window.addEventListener('vacs:service-select',((e:CustomEvent<number>)=>all<HTMLAnchorElement>('.service-select')[e.detail]?.click()) as EventListener);
 
 // Micro-animations
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+if(matchMedia('(prefers-reduced-motion:no-preference) and (hover:hover)').matches){
   // Magnetic buttons
   all<HTMLElement>('.button,.cta-button').forEach(btn=>{
-    btn.addEventListener('mousemove',(e:MouseEvent)=>{const r=btn.getBoundingClientRect();btn.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.28}px,${(e.clientY-r.top-r.height/2)*.28}px)`;});
+    btn.addEventListener('mousemove',(e:MouseEvent)=>{const r=btn.getBoundingClientRect();btn.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.16}px,${(e.clientY-r.top-r.height/2)*.16}px)`;});
     btn.addEventListener('mouseleave',()=>{btn.style.transform='';});
   });
   // 3D card tilt
@@ -70,14 +71,11 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     card.addEventListener('mousemove',(e:MouseEvent)=>{const r=card.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform=`perspective(700px) rotateY(${x*7}deg) rotateX(${-y*7}deg) translateZ(5px)`;});
     card.addEventListener('mouseleave',()=>{card.style.transform='';});
   });
-  // Staggered grid reveals
-  const gridObs=new IntersectionObserver(entries=>entries.forEach(entry=>{if(!entry.isIntersecting)return;const children=entry.target.querySelectorAll<HTMLElement>(':scope > *');children.forEach((c,i)=>{c.style.opacity='0';c.style.transform='translateY(12px)';c.style.transition=`opacity .45s ${i*55}ms ease,transform .45s ${i*55}ms ease`;setTimeout(()=>{c.style.opacity='';c.style.transform='';c.style.transition='';},450+i*55+180);});gridObs.unobserve(entry.target);}),{threshold:.08,rootMargin:'0px 0px -40px'});
-  all('.portrait-grid,.contribution-ways,.detail-list,.values-grid').forEach(g=>gridObs.observe(g));
   // Cursor glow
   const glow=document.createElement('div');
-  glow.style.cssText='position:fixed;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(201,67,32,.06),transparent 70%);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:left .16s ease,top .16s ease;will-change:left,top';
+  glow.style.cssText='position:fixed;left:0;top:0;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(201,67,32,.06),transparent 70%);pointer-events:none;z-index:9999;transform:translate(-300px,-300px);transition:transform .16s ease';
   document.body.appendChild(glow);
-  document.addEventListener('mousemove',(e:MouseEvent)=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';},{passive:true});
+  document.addEventListener('mousemove',(e:MouseEvent)=>{glow.style.transform=`translate(${e.clientX-140}px,${e.clientY-140}px)`;},{passive:true});
 }
 
 // Pause the copied gallery outside the viewport; the production gallery is untouched.

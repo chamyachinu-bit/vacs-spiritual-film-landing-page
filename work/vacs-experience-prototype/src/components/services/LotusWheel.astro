@@ -9,7 +9,7 @@ const items = programGroups.flatMap(g=>g.items.map(s=>({...s,group:g.id})));
    {items.map((s,i)=><button class:list={['petal',s.group]} type="button" tabindex="-1" aria-hidden="true" data-petal={i} style={`--at:${i*40}deg`}><span style={`background-image:url('/assets/services/stock/${s.image}.webp');background-position:${s.focus}`}></span></button>)}
    {programGroups.map(g=><ul class="labels" aria-label={g.title}>{items.map((s,i)=>s.group===g.id&&<li style={`--at:${i*40}deg`}><button type="button" data-label={i} aria-controls={`lotus-${s.id}`} aria-pressed={i===0?'true':'false'}>{s.name}</button></li>)}</ul>)}
   </div>
-  <div class="panels" aria-live="polite">{items.map((s,i)=><article id={`lotus-${s.id}`} hidden={i!==0}>
+  <div class="panels" aria-live="polite">{items.map((s,i)=><article id={`lotus-${s.id}`} data-item={s.id} hidden={i!==0}>
    <img src={`/assets/services/stock/${s.image}.webp`} width={s.width} height={s.height} alt={s.alt} loading="lazy" style={`object-position:${s.focus}`}/>
    <p class="kind">{programGroups.find(g=>g.id===s.group)!.title}</p><h2>{s.name}</h2>{s.tagline&&<p class="tagline">{s.tagline}</p>}{s.text.map(p=><p>{p}</p>)}{s.terms.length>0&&<p class="tagline terms">{s.terms.join(', ')}</p>}
   </article>)}</div>

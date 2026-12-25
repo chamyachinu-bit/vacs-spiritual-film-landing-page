@@ -24,6 +24,16 @@ const root=document.querySelector<HTMLElement>('.services-designs');
 if(root){
  const select=root.querySelector<HTMLSelectElement>('[data-picker]')!;select.value=root.dataset.design!;
  const header=document.querySelector<HTMLElement>('.site-header')!,head=()=>root.style.setProperty('--head',`${header.offsetHeight}px`);head();addEventListener('resize',head);
+ // A link such as /our-services#creative-films lands on that service in whichever design is showing.
+ const arrive=()=>{
+  const id=location.hash.slice(1);if(!/^[a-z-]+$/.test(id))return;
+  const design=root.dataset.design!,item=design==='thread'?document.getElementById(id):root.querySelector<HTMLElement>(`[data-panel=${design}] [data-item=${id}]`);if(!item)return;
+  if(design==='lotus'){const n=[...item.parentElement!.children].indexOf(item);root.querySelector<HTMLButtonElement>(`[data-label="${n}"]`)?.click();return;}
+  const corridor=item.closest<HTMLElement>('[data-corridor]');
+  if(corridor){const view=corridor.querySelector<HTMLElement>('.view')!,x=Math.min(item.getBoundingClientRect().left-corridor.querySelector('.walk')!.getBoundingClientRect().left,corridor.classList.contains('is-walking')?corridor.offsetHeight-view.offsetHeight:Infinity);if(corridor.classList.contains('is-walking'))scrollTo({top:corridor.getBoundingClientRect().top+scrollY-header.offsetHeight+x,behavior:'instant'});else view.scrollTo({left:x,behavior:'instant'});return;}
+  scrollTo({top:item.getBoundingClientRect().top+scrollY-header.offsetHeight-24,behavior:'instant'});
+ };
+ if(location.hash)document.fonts.ready.then(()=>requestAnimationFrame(()=>requestAnimationFrame(arrive)));
  select.addEventListener('change',()=>{
   root.dataset.design=select.value;
   try{localStorage.setItem('vacs-services-page',select.value)}catch{}

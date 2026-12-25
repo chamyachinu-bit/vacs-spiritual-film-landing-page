@@ -3,7 +3,7 @@ import { programGroups } from '../../data/programs';
 ---
 <div class="story paper" data-story>
  <header><h1>Our Services</h1><img src="/assets/services/stock/cover-painted.webp" width="1400" height="565" alt="Watercolour of a temple beside the Ganges at Rishikesh"/></header>
- {programGroups.map(g=><section class={g.id} aria-labelledby={`story-${g.id}`}><h2 id={`story-${g.id}`}>{g.title}</h2><div class="leaves">{g.items.map(s=><article><img src={`/assets/services/stock/${s.image}-painted.webp`} width="1000" height="700" alt={`Watercolour: ${s.alt}`} loading="lazy"/><div><h3>{s.name}</h3>{s.tagline&&<p class="tagline">{s.tagline}</p>}{s.text.map(p=><p>{p}</p>)}{s.terms.length>0&&<p class="tagline">{s.terms.join(', ')}</p>}</div></article>)}</div></section>)}
+ {programGroups.map(g=><section class={g.id} data-item={g.id} aria-labelledby={`story-${g.id}`}><h2 id={`story-${g.id}`}>{g.title}</h2><div class="leaves">{g.items.map(s=><article data-item={s.id}><img src={`/assets/services/stock/${s.image}-painted.webp`} width="1000" height="700" alt={`Watercolour: ${s.alt}`} loading="lazy"/><div><h3>{s.name}</h3>{s.tagline&&<p class="tagline">{s.tagline}</p>}{s.text.map(p=><p>{p}</p>)}{s.terms.length>0&&<p class="tagline">{s.terms.join(', ')}</p>}</div></article>)}</div></section>)}
 </div>
 <script>
 document.querySelectorAll<HTMLElement>('[data-story]').forEach(root=>{
