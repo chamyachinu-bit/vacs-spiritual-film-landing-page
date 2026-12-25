@@ -11,12 +11,6 @@
   "license": "CC0",
   "source": "https://commons.wikimedia.org/wiki/File:Sunset_View_of_Udaipur.jpg"
  },
- "pause": {
-  "title": "Sony film camera, location unknown",
-  "creator": null,
-  "license": "CC0",
-  "source": "https://www.rawpixel.com/image/6112388/sony-film-camera-location-unknown-date-unknown"
- },
  "meditate": {
   "title": "Free woman doing yoga pose",
   "creator": null,
@@ -41,12 +35,6 @@
   "license": "CC0",
   "source": "https://wordpress.org/photos/photo/6465c50748/"
  },
- "spotlight": {
-  "title": null,
-  "creator": null,
-  "license": "CC0",
-  "source": "https://www.rawpixel.com/image/5958288/free-public-domain-cc0-photo"
- },
  "plays": {
   "title": "Teatrocolon Buenosaires",
   "creator": "Travel Coffee Book",
@@ -59,10 +47,22 @@
   "license": "CC0",
   "source": "https://www.rawpixel.com/image/5943951/free-public-domain-cc0-photo"
  },
- "panels": {
-  "title": "Theatre Show",
-  "creator": "Radek Grzybowski",
-  "license": "CC0",
-  "source": "https://stocksnap.io/photo/theatre-show-M46KG27B0X"
+ "session-pause": {
+  "title": "VACS event photo",
+  "creator": "VACS",
+  "license": "Own photo",
+  "source": "public/gallery"
+ },
+ "session-retreat": {
+  "title": "VACS event photo",
+  "creator": "VACS",
+  "license": "Own photo",
+  "source": "public/gallery"
+ },
+ "session-panel": {
+  "title": "VACS event photo",
+  "creator": "VACS",
+  "license": "Own photo",
+  "source": "public/gallery"
  }
 }
