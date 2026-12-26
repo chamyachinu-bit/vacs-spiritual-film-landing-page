@@ -1,5 +1,6 @@
 ---
-// A lotus bud drawn in light fans open, then becomes a camera iris onto the page.
+// The VACS lotus blooms petal by petal, then the view passes through its centre petal onto the page.
+// brand/vacs-lotus.svg is the flower lifted unchanged from brand/vacs-logo.svg.
 // Plays once per visit on the home page. Add ?intro=1 to the address to replay it.
 ---
 <div class="opener" aria-hidden="true"><canvas></canvas></div>
@@ -7,39 +8,44 @@
 (()=>{
  const html=document.documentElement,box=document.currentScript.previousElementSibling;
  if(!html.classList.contains('opening')){box.remove();return;}
- const canvas=box.firstElementChild,c=canvas.getContext('2d');
+ const flower=document.createElement('canvas'),canvas=box.firstElementChild,c=canvas.getContext('2d');
  const finish=()=>{html.classList.remove('opening');box.remove();removeEventListener('resize',size);inputs.forEach(n=>removeEventListener(n,skip));};
  const inputs=['pointerdown','keydown','wheel','touchmove'];
  let W,H,k,start=0,openAt=0,skipped=false,photoReady=false;
- const size=()=>{const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=W*d;canvas.height=H*d;c.setTransform(d,0,0,d,0,0);k=Math.min(W,H)*.0019;};
+ // The flower is drawn once at the size it will be shown, then only moved around.
+ const paint=()=>{if(!artReady)return;const d=canvas.width/W;flower.width=Math.ceil(BOX[2]*k*d);flower.height=Math.ceil(BOX[3]*k*d);flower.getContext('2d').drawImage(art,0,0,flower.width,flower.height);};
+ const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*d;canvas.height=H*d;c.setTransform(d,0,0,d,0,0);k=Math.min(W*.76/126,H*.52/100,4.6);paint();};
  const skip=()=>{skipped=true;};
- const petal=new Path2D('M0 0C-48-52-42-122 0-152C42-122 48-52 0 0Z'),inner=new Path2D('M0 0C-30-33-26-77 0-95C26-77 30-33 0 0Z');
- const clamp=n=>Math.max(0,Math.min(1,n)),part=(t,a,b)=>clamp((t-a)/(b-a)),ease=n=>n*n*(3-2*n),out=n=>1-Math.pow(1-n,3),mix=(a,b,n)=>a+(b-a)*n;
+ // Petal outlines in the logo's own coordinates: centre, then pairs working down. Colours and icons come from the artwork itself.
+ const petals=["M137.96 56.58C137.49 57.55 137.07 58.45 136.6 59.34C133.86 64.52 131 69.65 128.77 75.09C126 81.91 123.63 88.84 123.04 96.25C122.77 99.63 122.86 102.99 123.4 106.33C124.12 110.82 125.69 115.01 127.88 118.98C130.16 123.15 137.39 135.17 137.98 135.86C138.57 135.17 145.8 123.15 148.09 118.98C150.27 115.01 151.84 110.82 152.57 106.33C153.11 102.99 153.2 99.63 152.93 96.25C152.34 88.84 149.97 81.91 147.19 75.09C144.97 69.65 142.11 64.52 139.36 59.34C138.9 58.45 138.48 57.55 138 56.58ZM137.96 56.58 ", "M82.4 81.04C82.49 83.19 82.51 85.34 82.7 87.49C83.04 91.16 84.04 94.66 85.61 97.99C87.76 102.54 91.05 106.09 95.12 108.97C99.26 111.9 103.85 114.01 108.45 116.09C114.11 118.64 119.65 121.4 124.73 125C127.76 127.15 134.17 133.15 136.71 137.62C137.89 138.2 129.92 126.63 128.28 124.18C124.78 118.98 122.57 113.17 120.67 107.23C119.16 102.51 117.14 98.05 113.73 94.35C111.03 91.42 107.91 89.04 104.23 87.48C101.19 86.18 97.96 85.56 94.72 85C91.13 84.38 87.63 83.47 84.45 81.59C83.8 81.2 83.16 80.81 82.46 80.39C82.43 80.66 82.39 80.85 82.4 81.04 ", "M191.52 81.59C188.34 83.47 184.84 84.38 181.24 85C178 85.56 174.78 86.18 171.73 87.48C168.05 89.04 164.94 91.42 162.24 94.35C158.83 98.05 156.8 102.51 155.29 107.23C153.39 113.17 151.18 118.98 147.69 124.18C146.04 126.63 138.07 138.2 139.26 137.62C141.8 133.15 148.2 127.15 151.24 125C156.32 121.4 161.86 118.64 167.52 116.09C172.12 114.01 176.71 111.9 180.85 108.97C184.91 106.09 188.21 102.54 190.35 97.99C191.93 94.66 192.93 91.16 193.26 87.49C193.45 85.34 193.47 83.19 193.56 81.04C193.57 80.85 193.54 80.66 193.51 80.39C192.8 80.81 192.16 81.2 191.52 81.59 ", "M76.46 111.04C78.73 116.64 82.09 121.46 86.68 125.41C90.71 128.86 95.38 130.88 100.6 131.63C104.41 132.18 108.3 132.05 112.12 132.21C119.62 132.54 126.39 134.29 132.86 137.9C134.37 138.74 135.67 139.61 136.58 140.13C136.51 139.99 134.57 136.04 130.71 132.7C123.26 126.23 118.87 123.49 109.46 119.53C103.76 117.3 97.86 115.92 91.84 114.95C88.41 114.39 84.98 113.77 81.68 112.62C79.92 112.02 78.18 111.35 76.36 110.68C76.41 110.84 76.43 110.95 76.46 111.04 ", "M194.28 112.62C190.98 113.77 187.56 114.39 184.13 114.95C178.11 115.92 172.2 117.3 166.5 119.53C157.1 123.49 152.7 126.23 145.25 132.7C141.39 136.04 139.45 139.99 139.39 140.13C140.29 139.61 141.6 138.74 143.11 137.9C149.57 134.29 156.34 132.54 163.85 132.21C167.66 132.05 171.56 132.18 175.37 131.63C180.59 130.88 185.26 128.86 189.28 125.41C193.88 121.46 197.23 116.64 199.5 111.04C199.54 110.95 199.56 110.84 199.6 110.68C197.78 111.35 196.04 112.02 194.28 112.62 ", "M104.8 133.96C101.41 134.12 98.7 134.5 91.52 136.64C91.52 136.64 103.72 149.72 117.06 144.98C126.87 141.5 128.62 141.45 135.88 141.45C135.88 141.45 125.71 133.89 107.82 133.89C106.84 133.89 105.83 133.92 104.8 133.96 ", "M140.08 141.45C147.34 141.45 149.09 141.5 158.91 144.98C172.24 149.72 184.45 136.64 184.45 136.64C177.27 134.5 174.55 134.12 171.17 133.96C170.14 133.92 169.13 133.89 168.14 133.89C150.26 133.89 140.08 141.45 140.08 141.45 "].map(d=>new Path2D(d));
+ const BASE=[138,143],HEART=[138.3,99],BOX=[74,54,128,103];
+ const clamp=n=>Math.max(0,Math.min(1,n)),part=(t,a,b)=>clamp((t-a)/(b-a)),ease=n=>n*n*(3-2*n),out=n=>1-Math.pow(1-n,4),mix=(a,b,n)=>a+(b-a)*n;
+ const art=new Image();let artReady=false;art.onload=()=>{artReady=true;paint();};art.onerror=()=>finish();art.src='/assets/brand/vacs-lotus.svg';
  const photo=new Image();photo.onload=photo.onerror=()=>{photoReady=true;};photo.src=matchMedia('(min-width:901px)').matches?'/assets/generated/hero-damask-cinema-v3.webp':'/assets/generated/hero-mobile.webp';
- const flower=(path,angles,scale,paint)=>angles.forEach((a,i)=>{c.save();c.rotate(a);c.scale(scale,scale);paint(path,i);c.restore();});
  const frame=now=>{
+  if(!box.isConnected)return;
+  if(!artReady){requestAnimationFrame(frame);return;}
   if(!start)start=now;
   const t=now-start;
-  // Open once the bloom is complete and the hero photo is there; never wait longer than 1.4s for it.
-  if(!openAt&&(skipped||(t>1750&&(photoReady||t>3150))))openAt=now;
-  const line=out(part(t,80,800)),fan=ease(part(t,560,1500)),fill=part(t,620,1450),iris=openAt?clamp((now-openAt)/1150):0,grow=iris*iris*iris;
+  // Open once the whole logo has been seen and the hero photo is there; never wait longer than 1.4s for it.
+  if(!openAt&&(skipped||(t>2150&&(photoReady||t>3550))))openAt=now;
+  const iris=openAt?clamp((now-openAt)/1150):0,near=iris*iris*(1.6-.6*iris),cut=clamp(iris*2.6);
   c.globalCompositeOperation='source-over';c.globalAlpha=1;
-  const room=c.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.hypot(W,H)*.55);room.addColorStop(0,'#5a2717');room.addColorStop(1,'#1d0c07');c.fillStyle=room;c.fillRect(0,0,W,H);
-  const glow=c.createRadialGradient(W/2,H/2,0,W/2,H/2,k*270);glow.addColorStop(0,`rgba(255,196,110,${.42*line})`);glow.addColorStop(1,'rgba(255,160,70,0)');c.fillStyle=glow;c.fillRect(0,0,W,H);
-  c.save();c.translate(W/2,H/2+76*k*(1-fan));
-  const turn=grow*1.1,cover=Math.hypot(W,H)/2/(88*k),scale=k*mix(1,cover,grow)*(1-.06*Math.sin(Math.PI*clamp(iris*3)));
-  const outer=[...Array(9)].map((_,i)=>(i-4)*mix(.055,Math.PI*2/9,fan)+turn),mid=outer.map(a=>a+Math.PI/9*fan);
-  if(iris>0){
-   // Rings of the iris trail behind the opening, then the bloom itself is cut out of the dark.
-   [1.34,1.16].forEach((s,n)=>flower(petal,outer.map(a=>a-turn*(.35+n*.2)),scale*s,p=>{c.strokeStyle=`rgba(255,196,120,${.3*(1-iris)+.12})`;c.lineWidth=1.2/scale;c.stroke(p);}));
-   c.globalCompositeOperation='destination-out';c.globalAlpha=clamp(iris*3.2);flower(petal,outer,scale,p=>{c.fillStyle='#000';c.fill(p);});c.globalCompositeOperation='source-over';
-  }
-  const solid=1-clamp(iris*3.2);
-  if(solid>0){
-   c.globalAlpha=fill*solid*.92;flower(petal,outer,scale,(p,i)=>{const g=c.createLinearGradient(0,0,0,-152);g.addColorStop(0,'#ffc46b');g.addColorStop(.5,'#ef5a2a');g.addColorStop(1,i%2?'#df2172':'#c92c4b');c.fillStyle=g;c.fill(p);});
-   c.globalAlpha=part(t,1050,1600)*solid;flower(inner,mid,scale*1.02,p=>{const g=c.createLinearGradient(0,0,0,-95);g.addColorStop(0,'#fff1cf');g.addColorStop(1,'#f79936');c.fillStyle=g;c.fill(p);});
-  }
-  c.globalAlpha=1;c.setLineDash([340*line,340]);flower(petal,outer,scale,p=>{c.strokeStyle='#ffdca4';c.lineWidth=mix(1.6,2.6,grow)/scale;c.stroke(p);});c.setLineDash([]);
+  c.fillStyle='#fff8f1';c.fillRect(0,0,W,H);
+  const glow=c.createRadialGradient(W/2,H/2,0,W/2,H/2,k*105);glow.addColorStop(0,`rgba(255,190,110,${.42*out(part(t,0,900))})`);glow.addColorStop(1,'rgba(255,205,150,0)');c.fillStyle=glow;c.fillRect(0,0,W,H);
+  // Zooming grows by equal ratios so it feels like steady movement; the centre petal ends up wider than the screen.
+  const scale=k*Math.pow(Math.hypot(W,H)/2/(14*k),near),go=ease(clamp(iris*1.6)),x=mix(138,HEART[0],go),y=mix(105.5,HEART[1],go);
+  c.save();c.translate(W/2,H/2);c.scale(scale,scale);c.translate(-x,-y);
+  petals.forEach((p,i)=>{
+   const pair=Math.ceil(i/2),open=out(part(t,120+pair*260,1020+pair*260));if(!open)return;
+   c.save();
+   if(open<1){c.translate(...BASE);c.rotate((i?(i%2?1:-1)*(1-open)*.5:0));c.scale(open,open);c.translate(-BASE[0],-BASE[1]);}
+   if(cut>0){c.globalCompositeOperation='destination-out';c.globalAlpha=cut;c.fillStyle='#000';c.fill(p);c.globalCompositeOperation='source-over';}
+   if(cut<1){c.globalAlpha=(1-cut)*clamp(open*3);c.clip(p);c.drawImage(flower,...BOX);}
+   c.restore();
+  });
+  const dot=out(part(t,1150,1650));
+  if(dot>0&&cut<1){c.globalAlpha=dot*(1-cut);c.beginPath();c.rect(130,mix(140,145,dot),16,14);c.clip();c.translate(0,(1-dot)*-6);c.drawImage(flower,...BOX);}
   c.restore();
   if(iris>.42)html.classList.remove('opening');
   if(iris>=1)finish();else requestAnimationFrame(frame);
