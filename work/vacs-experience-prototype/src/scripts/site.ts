@@ -25,15 +25,43 @@ all<HTMLDialogElement>('dialog:not([data-family-dialog])').forEach(dialog=>{
 all<HTMLButtonElement>('[data-profile]').forEach(b=>b.addEventListener('click',()=>{lastTrigger=b;q<HTMLDialogElement>(`#${b.dataset.profile}`).showModal();}));
 
 const form = q<HTMLFormElement>('#intent-form'), formDialog=q<HTMLDialogElement>('#intent-dialog');
+const submit=q<HTMLButtonElement>('#form-submit'),notice=q('.form-notice');
+function setNotice(state:string,text:string){notice.dataset.state=state;notice.textContent=text;}
 type Intent=keyof typeof definitions;
 all<HTMLButtonElement>('[data-intent]').forEach(b=>b.addEventListener('click',()=>{
   const intent=b.dataset.intent as Intent, definition=definitions[intent];if(!definition)return;
   lastTrigger=b;form.reset();(form.elements.namedItem('intent') as HTMLInputElement).value=intent;
   q('#dialog-title').textContent=definition.title;q('#dialog-description').textContent=definition.description;
   all<HTMLFieldSetElement>('[data-fields]').forEach(f=>{f.hidden=f.dataset.fields!==intent;f.disabled=f.hidden;});
+  setNotice('','Your information will be sent securely to our team.');submit.disabled=false;submit.textContent='Send enquiry';
   formDialog.showModal();
 }));
-form.addEventListener('submit',e=>e.preventDefault());
+// Same Google Sheet and field names as the previous vacstrust.org form (apps-script/Code.gs).
+let sending=false;
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(sending)return;
+  const config=(window as unknown as {VACS_FORM_CONFIG?:{enabled:boolean,endpoint:string}}).VACS_FORM_CONFIG;
+  const fallback='We could not confirm your enquiry. Please try again or email info@vacstrust.org.';
+  if(!config?.enabled||!config.endpoint){setNotice('failed',fallback);return;}
+  const data=new FormData(form),v=(name:string)=>String(data.get(name)??'').trim();
+  sending=true;submit.disabled=true;submit.textContent='Sending…';
+  let message=fallback;
+  try{
+    const response=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',body:JSON.stringify({
+      formType:v('intent')==='collaborate'?'collaboration':v('intent'),
+      fullName:v('name'),email:v('email'),phone:v('phone'),city:v('city'),
+      industryRole:v('industry_role'),yearsExperience:v('experience'),areasOfInterest:v('areas_of_interest'),
+      skills:v('skills'),availability:v('availability'),preferredContribution:v('preferred_contribution'),
+      organisation:v('organization'),collaborationType:v('collaboration_type'),proposalSummary:v('proposal_summary'),
+      typeOfSupport:v('support_type'),preferredContactMethod:v('preferred_contact_method'),
+      message:v('message'),consent:data.has('consent')})});
+    const result=await response.json();
+    if(!result.success){message=result.error||fallback;throw new Error(message);}
+    form.reset();setNotice('sent',`Thank you. Your enquiry has been received. Reference: ${result.submissionId}`);submit.textContent='Enquiry sent';
+  }catch{setNotice('failed',message);submit.disabled=false;submit.textContent='Try again';}
+  finally{sending=false;}
+});
 
 // Reconnect arrows to the outside edge of each actual button, including wrapped mobile labels.
 // Layout is read only on map resize, never in the scroll/render loop.

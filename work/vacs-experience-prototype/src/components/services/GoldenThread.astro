@@ -18,13 +18,13 @@ const heart = lotusPath(50, 50, 50, 0, 2), petals = lotusPath(50, 50, 50, .5, 2)
  </div>
 
  <section class="sv-path paper" id="individual" aria-labelledby="individual-title">
-  <img class="sv-bloom sv-bloom-a" src="/assets/brand/lotus-bloom.svg" width="400" height="400" alt="" loading="lazy"/>
-  <img class="sv-bloom sv-bloom-b" src="/assets/brand/lotus-bloom.svg" width="400" height="400" alt="" loading="lazy"/>
+  <img class="sv-bloom sv-bloom-a" src="/assets/brand/lotus-bloom.svg?v=2" width="400" height="400" alt="" loading="lazy"/>
+  <img class="sv-bloom sv-bloom-b" src="/assets/brand/lotus-bloom.svg?v=2" width="400" height="400" alt="" loading="lazy"/>
   <div class="sv-items" data-thread>
    <svg class="sv-thread" aria-hidden="true"><path/></svg>
    {individual.items.map(s=><article class="sv-item" id={s.id} aria-labelledby={`${s.id}-name`}>
     <figure class="sv-lotus"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="petals" d={petals}/><path class="heart" d={heart}/></svg><div><img src={`/assets/services/stock/${s.image}.webp`} width={s.width} height={s.height} alt={s.alt} loading="lazy" style={`object-position:${s.focus}`}/></div></figure>
-    <div class="sv-copy"><h3 id={`${s.id}-name`}>{s.name}</h3>{s.tagline&&<p class="sv-tagline">{s.tagline}</p>}{s.text.map(p=><p>{p}</p>)}{s.terms.length>0&&<ul class="sv-terms">{s.terms.map(t=><li><img src="/assets/brand/lotus-line.svg" width="400" height="400" alt="" loading="lazy"/>{t}</li>)}</ul>}</div>
+    <div class="sv-copy"><h3 id={`${s.id}-name`}>{s.name}</h3>{s.tagline&&<p class="sv-tagline">{s.tagline}</p>}{s.text.map(p=><p>{p}</p>)}{s.terms.length>0&&<ul class="sv-terms">{s.terms.map(t=><li><img src="/assets/brand/lotus-line.svg?v=2" width="400" height="400" alt="" loading="lazy"/>{t}</li>)}</ul>}</div>
    </article>)}
   </div>
  </section>

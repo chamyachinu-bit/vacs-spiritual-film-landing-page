@@ -1,0 +1,55 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.vacstrust.org/#organization",
+      "name": "Vaishvik Adhyatmik Chitranagari Samiti",
+      "alternateName": [
+        "Global Spiritual Film & Entertainment Association",
+        "VACS Trust",
+        "Vaishvik Adhyatmik Chitranagari Samiti Trust"
+      ],
+      "url": "https://www.vacstrust.org/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.vacstrust.org/assets/extracted/social-logo.webp"
+      },
+      "email": "info@vacstrust.org",
+      "telephone": "+91-7400118626",
+      "description": "An association supporting the physical, mental, emotional and spiritual wellbeing of India's film and entertainment fraternity.",
+      "areaServed": {
+        "@type": "Country",
+        "name": "India"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "general enquiries",
+        "email": "info@vacstrust.org",
+        "telephone": "+91-7400118626",
+        "availableLanguage": [
+          "English",
+          "Hindi"
+        ]
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Ground Floor, Office No. 03, Sai Pride CHS, Plot No. 219, Sector 21, Kamothe",
+        "addressLocality": "Navi Mumbai",
+        "addressRegion": "Maharashtra",
+        "postalCode": "410209",
+        "addressCountry": "IN"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.vacstrust.org/#website",
+      "url": "https://www.vacstrust.org/",
+      "name": "Vaishvik Adhyatmik Chitranagari Samiti",
+      "publisher": {
+        "@id": "https://www.vacstrust.org/#organization"
+      },
+      "inLanguage": "en-IN"
+    }
+  ]
+}
