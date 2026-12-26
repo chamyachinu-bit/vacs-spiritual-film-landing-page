@@ -1,33 +1,123 @@
 ---
-// Golden thread is the chosen design. Phones get the content-first Simple layout,
-// which can also be seen on a wide screen at /our-services?design=simple.
-import GoldenThread from './services/GoldenThread.astro';
-import Simple from './services/Simple.astro';
+// Photos are never cropped. In a row, each photo's width is proportional to its aspect ratio, so all
+// heights match and the row fills the column. A single photo shares its row with the text at the golden
+// ratio: a wide photo takes 61.8%, a tall one 38.2%, which keeps their visual weight about equal.
+import { programGroups } from '../data/programs';
 import { contribute } from '../data/content';
+type Photo={image:string,width:number,height:number,alt:string};
+const src=(p:Photo)=>`/assets/services/stock/${p.image}.webp`,ratio=(p:Photo)=>+(p.width/p.height).toFixed(4);
+// Combined aspect ratio decides the layout: two tall photos together make one wide block.
+const shapeOf=(r:number)=>r<1?'tall':r<2?'wide':'row';
+const groups=programGroups.map(g=>({...g,items:g.items.map(s=>{
+ const photos:Photo[]=s.photos??[{image:s.image,width:s.width,height:s.height,alt:s.alt}];
+ return {...s,photos,shape:shapeOf(photos.reduce((sum,p)=>sum+ratio(p),0))};
+})}));
 ---
-<div class="services-designs" id="service-index" data-design="thread">
- <script is:inline>if(new URLSearchParams(location.search).get('design')==='simple')document.currentScript.parentElement.dataset.design='simple';</script>
- <div data-panel="thread"><GoldenThread/></div>
- <div data-panel="simple"><Simple/></div>
- <section class="join paper" aria-label="Take part"><div class="shell">{[contribute[0],contribute[2]].map(c=><div><p>{c.text}</p><button class="button" type="button" data-intent={c.intent}>{c.action}</button></div>)}</div></section>
+<div class="services" id="service-index">
+ <header class="cover">
+  <div class="stage">
+   <div class="scene lotus">
+    <img src="/assets/services/stock/services-lotus.webp" width="1448" height="1086" alt="" fetchpriority="high"/>
+    <div class="shell"><h1>Our Services</h1><a class="button" href="#individual">Explore programs</a></div>
+   </div>
+   <div class="scene painting">
+    <img src="/assets/services/stock/individual-programs.webp" width="1774" height="887" alt="Watercolour of a person meditating, encircled by a ribbon of film from a reel"/>
+    <div class="shell"><h2 id="individual-title">{groups[0].title}</h2></div>
+   </div>
+   <svg aria-hidden="true"><path/></svg>
+  </div>
+  <span class="opened" id="individual"></span>
+ </header>
+ {groups.map(g=><section class:list={['group',g.id]} id={g.id==='individual'?undefined:g.id} aria-labelledby={`${g.id}-title`}><div class="shell">
+  {g.id!=='individual'&&<h2 id={`${g.id}-title`}>{g.title}</h2>}
+  {g.items.map(s=><article class={s.shape} id={s.id} aria-labelledby={`${s.id}-name`}>
+   <div class="photos">{s.photos.map(p=><img src={src(p)} width={p.width} height={p.height} alt={p.alt} loading="lazy" style={`--r:${ratio(p)}`}/>)}</div>
+   <div class="copy"><div><h3 id={`${s.id}-name`}>{s.name}</h3>{s.tagline&&<p class="tagline">{s.tagline}</p>}</div>
+    <div class="text">{s.text.map(p=><p>{p}</p>)}{s.terms.length>0&&<ul class="terms">{s.terms.map(t=><li>{t}</li>)}</ul>}</div></div>
+  </article>)}
+ </div></section>)}
+ <section class="join" aria-label="Take part"><div class="shell">{[contribute[0],contribute[2]].map(c=><div><p>{c.text}</p><button class="button" type="button" data-intent={c.intent}>{c.action}</button></div>)}</div></section>
 </div>
 <script>
-const root=document.querySelector<HTMLElement>('.services-designs');
-if(root){
- const header=document.querySelector<HTMLElement>('.site-header')!,head=()=>root.style.setProperty('--head',`${header.offsetHeight}px`);head();addEventListener('resize',head);
- // A link such as /our-services#creative-films lands on that service.
- const arrive=()=>{
-  const id=location.hash.slice(1);if(!/^[a-z-]+$/.test(id))return;
-  const design=root.dataset.design==='thread'&&matchMedia('(max-width:900px)').matches?'simple':root.dataset.design!,item=design==='thread'?document.getElementById(id):root.querySelector<HTMLElement>(`[data-panel=${design}] [data-item=${id}]`);if(!item)return;
-  scrollTo({top:item.getBoundingClientRect().top+scrollY-header.offsetHeight-24,behavior:'instant'});
+const cover=document.querySelector<HTMLElement>('.cover');
+if(cover){
+ const services=cover.parentElement!,header=document.querySelector<HTMLElement>('.site-header')!,stage=cover.querySelector<HTMLElement>('.stage')!,flower=cover.querySelector<HTMLElement>('.lotus img')!,painting=cover.querySelector<HTMLElement>('.painting')!,picture=painting.querySelector('img')!,line=cover.querySelector('path')!;
+ // The centre petal as drawn in services-lotus.webp (1448 x 1086), as offsets from its middle.
+ const middle=[1062,310],petal=[[13,-171],[-12,-118],[-90,-65],[-90,35],[-90,95],[-55,140],[-29,165],[5,140],[88,80],[88,-20],[84,-80],[36,-120],[13,-171]],inner=62;
+ const still=matchMedia('(prefers-reduced-motion:reduce)'),clamp=(n:number)=>Math.max(0,Math.min(1,n)),ease=(n:number)=>n*n*(3-2*n),mix=(a:number,b:number,n:number)=>a+(b-a)*n;
+ let W=0,H=0,unit=1,x0=0,y0=0,full=1,top=0,travel=1,waiting=false;
+ const draw=()=>{
+  waiting=false;if(!cover.classList.contains('is-live'))return;
+  const p=clamp((scrollY-top)/travel/.82),fill=ease(clamp(p/.22)),open=ease(clamp((p-.16)/.84)),size=unit*fill*Math.pow(full/unit,open),x=mix(x0,W/2,open),y=mix(y0,H/2,open);
+  const at=(i:number)=>`${(x+petal[i][0]*size).toFixed(1)} ${(y+petal[i][1]*size).toFixed(1)}`;
+  const d=`M${at(0)}C${at(1)} ${at(2)} ${at(3)}C${at(4)} ${at(5)} ${at(6)}C${at(7)} ${at(8)} ${at(9)}C${at(10)} ${at(11)} ${at(12)}Z`;
+  painting.style.clipPath=p>=1?'none':p<=0?'':`path('${d}')`;line.setAttribute('d',p>0&&p<1?d:'');
+  picture.style.transform=`scale(${mix(1.14,1,open)})`;
  };
- addEventListener('hashchange',arrive);
- if(location.hash)document.fonts.ready.then(()=>requestAnimationFrame(()=>requestAnimationFrame(arrive)));
+ const measure=()=>{
+  services.style.setProperty('--head',`${header.offsetHeight}px`);cover.classList.toggle('is-live',!still.matches);
+  if(still.matches){painting.style.clipPath=picture.style.transform='';line.setAttribute('d','');return;}
+  W=stage.clientWidth;H=stage.clientHeight;unit=flower.offsetWidth/1448;x0=flower.offsetLeft+middle[0]*unit;y0=flower.offsetTop+middle[1]*unit;full=Math.hypot(W,H)/2/inner;
+  top=cover.getBoundingClientRect().top+scrollY-header.offsetHeight;travel=Math.max(1,cover.offsetHeight-stage.offsetHeight);draw();
+ };
+ measure();addEventListener('resize',measure);still.addEventListener('change',measure);
+ addEventListener('scroll',()=>{if(!waiting){waiting=true;requestAnimationFrame(draw);}},{passive:true});
 }
 </script>
 <style>
-.services-designs{--head:106px}[data-panel]{display:none}
-[data-design=thread]>[data-panel=thread],[data-design=simple]>[data-panel=simple]{display:block}
-.join{padding:90px 0}.join .shell{display:grid;grid-template-columns:1fr 1fr;gap:40px 90px;max-width:1080px}.join .shell>div{display:flex;flex-direction:column;align-items:flex-start;gap:26px}.join p{flex:1;max-width:52ch;color:#5a4b42}
-@media(max-width:900px){[data-design=thread]>[data-panel=thread]{display:none}[data-design=thread]>[data-panel=simple]{display:block}.services-designs{--head:73px}.join{padding:70px 0}.join .shell{grid-template-columns:1fr}}
+.services{--head:106px;--gap:12px;--space:clamp(72px,9vw,136px);--title:#40231a;--body:#51433b;--accent:var(--rust);--deep:#2e1c17}
+.services ul{list-style:none;margin:0;padding:0}
+.photos{display:flex;gap:var(--gap)}.photos img{flex:calc(var(--r)*100) 1 0;min-width:0;width:0;height:auto;aspect-ratio:var(--r)}
+
+/* The cover holds the screen while the lotus's centre petal opens onto the painting. Without scripts
+   or with reduced motion the two scenes simply follow each other. */
+.cover{--stage:calc(100svh - var(--head));position:relative;color:var(--title)}
+.scene{position:relative;height:var(--stage);min-height:420px;overflow:hidden;container-type:size}
+.lotus{background:#fef5e9}.painting{background:#fde5c1}
+.scene img{position:absolute;max-width:none}
+.lotus img{width:100%;height:auto;left:0;top:calc((100cqh - 75cqw)*.2)}
+.painting img{inset:0;width:100%;height:100%;object-fit:cover;object-position:90% 50%}
+.scene .shell{position:relative;padding-top:clamp(36px,13cqh,120px)}
+h1{max-width:5em;font-size:clamp(3.4rem,7.4cqw,7rem);line-height:.98;margin-bottom:32px}
+.painting h2{max-width:min(9em,40cqw);font-size:clamp(2.2rem,4.8cqw,4.6rem);color:var(--rust)}
+.stage>svg{display:none}.stage path{fill:none;stroke:#c9773f;stroke-width:3.5;stroke-linejoin:round}
+.opened{position:absolute;top:calc(100% - var(--stage));scroll-margin-top:calc(var(--head) - 100px)}
+.is-live{height:calc(var(--stage) + 130svh)}.is-live .stage{position:sticky;top:var(--head);height:var(--stage);min-height:420px;overflow:hidden}
+.is-live .scene{position:absolute;inset:0;height:auto}.is-live .painting{clip-path:inset(50%);will-change:clip-path}
+.is-live .stage>svg{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@container(max-aspect-ratio:4/3){
+ .lotus img{width:max(100cqw,min(182cqw,92cqh));left:auto;right:0;top:auto;bottom:3cqh;mask-image:linear-gradient(transparent,#000 9%,#000 88%,transparent)}
+ .painting img{inset:auto 0 11cqh auto;width:max(100cqw,min(172cqw,115cqh));height:auto;mask-image:linear-gradient(transparent,#000 12%,#000 90%,transparent)}
+ .scene .shell{padding-top:clamp(30px,7cqh,80px)}.scene h1{font-size:clamp(3.2rem,14cqw,7rem);margin-bottom:22px}
+ .painting h2{max-width:9em;font-size:clamp(2.45rem,8.4cqw,4.6rem)}
+}
+
+.group{padding-block:var(--space)}.group h2{max-width:20ch;color:var(--accent);margin-bottom:clamp(40px,5vw,72px)}
+article{scroll-margin-top:24px}article+article{margin-top:var(--space)}
+.copy{max-width:none;color:var(--body);font-size:1.0625rem;line-height:1.75}
+h3{font-size:clamp(2rem,3.3vw,3.1rem);line-height:1.06;color:var(--title)}
+.tagline{margin-top:14px;font:400 1.3rem/1.4 var(--serif);color:var(--accent);text-wrap:balance}
+.text p{max-width:64ch}
+.wide,.tall{display:grid;gap:clamp(32px,5vw,72px);align-items:center}
+.wide{grid-template-columns:61.8fr 38.2fr}.tall{grid-template-columns:38.2fr 61.8fr}
+.wide .text,.tall .text{margin-top:22px}
+.individual .wide:nth-of-type(odd){grid-template-columns:38.2fr 61.8fr}.individual .wide:nth-of-type(odd) .photos{order:1}
+.row .copy{display:grid;grid-template-columns:38.2fr 61.8fr;gap:clamp(32px,5vw,72px);margin-top:32px}
+.terms{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:22px!important;font:400 1.35rem/1.4 var(--serif);color:var(--accent)}
+.collective{--title:#fff3e6;--body:#e2cfc0;--accent:#ffb679;background:var(--deep)}
+
+.join{padding:var(--space) 0}.join .shell{display:grid;grid-template-columns:1fr 1fr;gap:40px clamp(32px,7vw,90px)}.join .shell>div{display:flex;flex-direction:column;align-items:flex-start;gap:26px}.join p{flex:1;max-width:54ch;color:var(--body)}
+
+/* Each photo is uncovered left to right as it scrolls into view, like film moving through a gate. */
+@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
+ article .photos img{animation:uncover linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+ @keyframes uncover{from{clip-path:inset(0 70% 0 0)}to{clip-path:inset(0)}}
+}}
+@media(max-width:800px){
+ .services{--head:73px;--gap:8px;--space:72px}
+ .wide,.tall,.individual .wide:nth-of-type(odd),.row .copy{grid-template-columns:1fr;gap:22px}.individual .wide:nth-of-type(odd) .photos{order:0}
+ .row .copy{gap:14px;margin-top:22px}.wide .text,.tall .text{margin-top:14px}
+ .row .photos{flex-wrap:wrap}.row .photos img:first-child{flex:0 0 100%}
+ .copy{font-size:1.05rem}.join .shell{grid-template-columns:1fr}
+}
 </style>
