@@ -2,41 +2,85 @@
 import family from '../../content/vacs-family.json';
 import { trustees } from '../data/content';
 import FamilySilhouette from './FamilySilhouette.astro';
-const portraits: Record<string, {src: string; full: string; position?: string}> = family.portraits;
-const quotes = new Map(family.quotes.map(q=>[q.member,q.text.split(/\n\s*\n/)]));
+const portraits: Record<string, {src: string; full?: string; position?: string}> = family.portraits;
 // The Board of Trustees are part of the family too, and lead each group. Order: photo and quote,
 // then photo only, then no photo yet. People move up as their quote or photo is added.
+const quotes = new Map(family.quotes.map(q=>[q.member,q.text.split(/\n\s*\n/)]));
 const rank = (name: string) => !portraits[name] ? 2 : quotes.has(name) ? 0 : 1;
 const people = [...trustees.map(t=>t.name),...family.members].sort((a,b)=>rank(a)-rank(b));
-const groups = [
- {kind:'voices',label:'Members and their words',names:people.filter(n=>rank(n)===0)},
- {kind:'faces',label:'More of the family',names:people.filter(n=>rank(n)>0)},
+const slots = people.map(name=>({name, portrait:portraits[name], quote:quotes.get(name)}));
+const frameStyles = [['mosaic','Editorial mosaic'],['petal','Petal cuts'],['inlay','Copper inlay'],['film','Film mounts']];
+// Each row sets its own starting column and length; tile dimensions stay consistent.
+const wallRhythm = {
+ wide:[[3,3],[2,5],[1,4],[3,5],[2,3]],
+ medium:[[2,3],[1,4],[2,4],[1,5],[2,4]],
+ small:[[2,2],[1,3],[1,2],[1,3],[2,2],[1,3],[1,2],[1,3]],
+};
+function wallTokens(index:number){
+ return Object.entries(wallRhythm).map(([size,rows])=>{
+  let offset=index;
+  let row=0;
+  while(offset>=rows[row%rows.length][1]){offset-=rows[row%rows.length][1];row++;}
+  return `--${size}-row:${row+1};--${size}-col:${rows[row%rows.length][0]+offset};`;
+ }).join('');
+}
+const profiles = [
+ [68,20,43,12,7,28],[18,72,11,45,24,6],[52,10,28,7,10,39],
+ [9,58,7,32,31,7],[62,34,30,19,17,7],[31,62,18,34,7,21],
 ];
-const short = (name: string) => name.replace(/ \(.*\)$/,'');
+function frameTokens(i:number){
+ const [left,right,depthLeft,depthRight,lowerLeft,lowerRight]=profiles[i%profiles.length];
+ const turn=Math.floor(i/profiles.length)%4;
+ const arch=`${left-turn*3}% ${right+turn*3}% ${lowerRight}% ${lowerLeft}% / ${depthLeft}% ${depthRight}% ${lowerRight/2}% ${lowerLeft/2}%`;
+ const cut=12+(i*7)%17, foot=6+(i*5)%11;
+ const bevel=i%2?`polygon(0 0, calc(100% - ${cut}%) 0, 100% ${cut/1.5}%, 100% 100%, ${foot}% 100%, 0 calc(100% - ${foot}%))`:`polygon(${cut}% 0, 100% 0, 100% calc(100% - ${foot}%), calc(100% - ${foot}%) 100%, 0 100%, 0 ${cut/1.5}%)`;
+ return `--petal:${arch};--bevel:${bevel};--frame-accent:${['#9a563e','#a55261','#96714b','#864a51','#a97143','#926457'][i%6]};--mark:${22+i*13%49}%;--rim:${i%3+1}px;--light-side:${i%2?'right':'left'}`;
+}
 ---
-<section id="vacs-family" class="family" aria-labelledby="family-title" data-family-directory>
+<section id="vacs-family" class="family" aria-labelledby="family-title" data-family-directory data-frame-style="mosaic">
  <header class="family-heading">
   <img src="/assets/brand/lotus-line.svg" width="400" height="400" alt=""/>
   <h2 id="family-title">VACS Family</h2>
+  {slots.some(({portrait})=>!portrait)&&<p>More member photographs coming soon.</p>}
  </header>
- {groups.map(({kind,label,names})=><ul class={kind} aria-label={label}>{names.map((name,i)=>{
-  const portrait=portraits[name],quote=quotes.get(name);
-  return <li class="card" data-name={name}>
-   <div class="photo">
-    {portrait
-     ? <img src={portrait.src} data-full={portrait.full} width="432" height="400" style={`--position:${portrait.position??'center'}`} loading="lazy" alt=""/>
-     : <FamilySilhouette variant={i%6}/>}
-    {portrait&&<button type="button" data-family-card aria-label={`Open ${name}'s portrait`} aria-haspopup="dialog" hidden></button>}
+
+ {import.meta.env.DEV&&<details class="family-frame-switch" data-frame-tools hidden>
+  <summary>Compare frame styles</summary>
+  <div class="family-frame-tools" role="group" aria-label="Try a portrait frame style">
+   {frameStyles.map(([id,label],i)=><button type="button" data-frame-option={id} aria-pressed={i===0} aria-controls="family-portraits">{label}</button>)}
+  </div>
+ </details>}
+ <ul id="family-portraits" class="family-gallery" aria-label="VACS Family portrait gallery">
+  {slots.map(({name,portrait,quote},i)=><>
+   {i===4&&<li class="family-brand-plate" style={wallTokens(i)} aria-hidden="true">
+    <img src="/assets/brand/vacs-mark.webp" width="512" height="396" alt=""/>
+    <span>One World,<br/>One Family</span>
+   </li>}
+   <li class="family-tile" data-name={name} data-tone={i%5} data-frame-side={i%2?'right':'left'} style={`${frameTokens(i)};${wallTokens(i+(i>=4?1:0))}`}>
+   <div class="family-frame">
+    <div class="family-art">
+     {portrait
+       ? <img src={portrait.src} data-full={portrait.full} width="320" height="400" style={`object-position:${portrait.position??'center'}`} loading="lazy" alt=""/>
+       : <FamilySilhouette variant={(i+Math.floor(i/6))%6}/>}
+    </div>
+    <button type="button" data-family-card aria-label={quote?`Open ${name}'s portrait and quote`:`Open ${name}'s portrait`} aria-haspopup="dialog" hidden>
+     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 4h6v6M20 4l-6 6M10 20H4v-6m0 6 6-6"/></svg>
+    </button>
    </div>
-   <h3>{short(name)}</h3>
-   {quote&&<blockquote>{quote.map(p=><p>{p}</p>)}</blockquote>}
-  </li>;
- })}</ul>)}
+   <p class="family-caption">{name.replace(/ \(.*\)$/,'')}</p>
+   {quote&&<div data-family-quote hidden>{quote.map(p=><p>{p}</p>)}</div>}
+   </li>
+  </>)}
+ </ul>
+
  <a class="family-join" href="/contribute#member">Become a member</a>
 
  <dialog class="family-dialog" data-family-dialog aria-labelledby="family-profile-title">
-  <div class="family-dialog-head"><h3 id="family-profile-title">Portrait</h3><form method="dialog"><button type="submit" class="family-close" aria-label="Close portrait" autofocus>×</button></form></div>
-  <div class="family-dialog-art" data-family-dialog-art aria-hidden="true"></div>
+  <div class="family-dialog-head"><h3 id="family-profile-title">Portrait preview</h3><form method="dialog"><button type="submit" class="family-close" aria-label="Close portrait preview" autofocus>×</button></form></div>
+  <div class="family-dialog-body" data-family-dialog-body>
+   <div class="family-dialog-art" data-family-dialog-art aria-hidden="true"></div>
+   <blockquote class="family-dialog-quote" data-family-dialog-quote aria-live="polite" hidden></blockquote>
+  </div>
   <div class="family-navigation">
    <button type="button" data-family-prev aria-label="Previous portrait">←</button>
    <p data-family-position role="status"></p>
@@ -46,50 +90,153 @@ const short = (name: string) => name.replace(/ \(.*\)$/,'');
 </section>
 <script>
 document.querySelectorAll<HTMLElement>('[data-family-directory]').forEach(root=>{
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
-  const reveal=new IntersectionObserver(entries=>entries.filter(e=>e.isIntersecting).forEach((entry,i)=>{
-   reveal.unobserve(entry.target);
-   entry.target.animate([{opacity:.2,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:520,delay:Math.min(i,5)*50,easing:'cubic-bezier(.22,.61,.36,1)',fill:'backwards'});
-  }),{threshold:.1});
-  root.querySelectorAll('.card').forEach(card=>reveal.observe(card));
+ const styleTools=root.querySelector<HTMLElement>('[data-frame-tools]');
+ const options=[...(styleTools?.querySelectorAll<HTMLButtonElement>('[data-frame-option]')??[])];
+ const wall=root.querySelector<HTMLElement>('.family-gallery')!;
+ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ if('IntersectionObserver' in window&&!reducedMotion.matches){
+  const reveal=new IntersectionObserver(entries=>{
+   entries.filter(entry=>entry.isIntersecting).forEach((entry,i)=>{
+    reveal.unobserve(entry.target);
+    if(root.dataset.frameStyle!=='mosaic'||reducedMotion.matches||entry.target.matches(':focus-within'))return;
+    entry.target.animate([{opacity:.25,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],{
+     duration:490,delay:Math.min(i,5)*45,easing:'cubic-bezier(.22,.61,.36,1)',fill:'backwards',
+    });
+   });
+  },{threshold:.13});
+  wall.querySelectorAll(':scope > li').forEach(tile=>reveal.observe(tile));
  }
- const cards=[...root.querySelectorAll<HTMLButtonElement>('[data-family-card]')],dialog=root.querySelector<HTMLDialogElement>('[data-family-dialog]')!;
- if(!cards.length||typeof dialog.showModal!=='function')return;
- const art=dialog.querySelector<HTMLElement>('[data-family-dialog-art]')!,title=dialog.querySelector<HTMLElement>('#family-profile-title')!,status=dialog.querySelector<HTMLElement>('[data-family-position]')!;
- let active=0,trigger:HTMLButtonElement|null=null;
+ if(styleTools)styleTools.hidden=false;
+ options.forEach(option=>option.addEventListener('click',()=>{
+  root.dataset.frameStyle=option.dataset.frameOption;
+  options.forEach(item=>item.setAttribute('aria-pressed',String(item===option)));
+ }));
+ const cards=[...root.querySelectorAll<HTMLButtonElement>('[data-family-card]')];
+ const dialog=root.querySelector<HTMLDialogElement>('[data-family-dialog]')!;
+ if (!cards.length || typeof dialog.showModal!=='function') return;
+ const art=dialog.querySelector<HTMLElement>('[data-family-dialog-art]')!;
+ const body=dialog.querySelector<HTMLElement>('[data-family-dialog-body]')!;
+ const words=dialog.querySelector<HTMLElement>('[data-family-dialog-quote]')!;
+ const title=dialog.querySelector<HTMLElement>('#family-profile-title')!;
+ const status=dialog.querySelector<HTMLElement>('[data-family-position]')!;
+ let active=0, trigger:HTMLButtonElement|null=null;
  function show(index:number){
   active=(index+cards.length)%cards.length;
-  const card=cards[active].closest<HTMLElement>('.card')!,photo=card.querySelector('img')!.cloneNode() as HTMLImageElement;
-  photo.src=photo.dataset.full!;photo.loading='eager';
-  title.textContent=card.dataset.name!;art.replaceChildren(photo);status.textContent=`Portrait ${active+1} of ${cards.length}`;
+  const tile=cards[active].closest<HTMLElement>('.family-tile')!;
+  const portrait=tile.querySelector<HTMLElement>('.family-art')!;
+  title.textContent=tile.dataset.name??tile.querySelector('.family-caption')!.textContent;
+  art.dataset.tone=tile.dataset.tone;
+  art.replaceChildren(...Array.from(portrait.children,child=>child.cloneNode(true)));
+  const photo=art.querySelector<HTMLImageElement>('img[data-full]');if(photo){photo.src=photo.dataset.full!;photo.loading='eager';}
+  const quote=tile.querySelector<HTMLElement>('[data-family-quote]');
+  words.replaceChildren(...Array.from(quote?.children??[],p=>p.cloneNode(true)));
+  words.hidden=!quote;dialog.toggleAttribute('data-has-quote',!!quote);body.scrollTop=0;
+  status.textContent=portrait.querySelector('img')?`Portrait ${active+1} of ${cards.length}`:'Member photograph coming soon.';
  }
- cards.forEach((card,i)=>{card.hidden=false;card.addEventListener('click',()=>{trigger=card;show(i);dialog.showModal();});});
+ cards.forEach((card,i)=>{
+  card.hidden=false;
+  card.addEventListener('click',()=>{trigger=card;show(i);dialog.showModal();});
+ });
  dialog.querySelector('[data-family-prev]')!.addEventListener('click',()=>show(active-1));
  dialog.querySelector('[data-family-next]')!.addEventListener('click',()=>show(active+1));
- dialog.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();show(active+(e.key==='ArrowRight'?1:-1));});
+ dialog.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  e.preventDefault();show(active+(e.key==='ArrowRight'?1:-1));
+ });
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
  dialog.addEventListener('close',()=>trigger?.focus({preventScroll:true}));
 });
 </script>
 <style>
-.family{--silhouette:#8c5d49;--silhouette-light:#a9765e;--light:#f8e6d4}
-.family-heading{text-align:center;margin-bottom:clamp(2rem,4vw,3.2rem)}.family-heading img{width:46px;height:auto;margin:0 auto .4rem}.family-heading h2{color:#35231f;font-size:clamp(2.65rem,6.8vw,5.6rem)}
-ul{list-style:none;margin:0;padding:0;display:grid}
-.photo{position:relative;overflow:hidden;background:#eed2b9}.photo img{width:100%;height:100%;object-fit:cover;transition:scale .6s cubic-bezier(.2,.75,.2,1)}.photo button{position:absolute;inset:0;width:100%;border:0;background:none;border-radius:inherit}.photo button:focus-visible{outline:3px solid #613322;outline-offset:-4px}
-.card h3{color:#35231f;text-wrap:balance}
-.voices{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2vw,28px)}
-.voices .card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:20px 18px;align-content:start;align-items:center;padding:26px 26px 30px;background:#fffaf4;border:1px solid #ead5c1;border-radius:78px 14px 14px 14px}
-.voices .photo{width:112px;height:128px;border-radius:56px 56px 8px 8px}.voices h3{font-size:1.7rem;line-height:1.12}
-blockquote{grid-column:1/-1;margin:0}blockquote p{font-size:.98rem;line-height:1.72;color:#5a4539}blockquote p+p{margin-top:.8em}
-.faces{grid-template-columns:repeat(5,minmax(0,1fr));gap:34px clamp(14px,1.8vw,24px);margin-top:clamp(44px,5vw,70px)}
-.faces .photo{aspect-ratio:1.08;border-radius:14px}.faces h3{margin-top:12px;font-size:1.22rem;line-height:1.25;text-align:center}.faces .photo :global(svg){position:absolute;inset:0}
-@media(hover:hover){.card:hover .photo img{scale:1.05}}
-.family-join{display:inline-flex;align-items:center;min-height:44px;margin-top:2rem;color:var(--rust);font-size:.9rem;font-weight:600;text-decoration:underline;text-underline-offset:.22em}
-.family-dialog{width:min(420px,calc(100vw - 28px));border-top:3px solid #b17451;border-radius:5px;padding:1rem}
-.family-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:.8rem}.family-dialog-head h3{font-size:clamp(1.3rem,5vw,1.8rem)}
-.family-close{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff5e9;font-size:1.4rem}
-.family-dialog-art{overflow:hidden;width:min(100%,290px,50svh);aspect-ratio:4/5;margin:auto;border:1px solid #b183674f;border-radius:48% 48% 4px 4px / 29% 29% 4px 4px;background:#eed2b9}.family-dialog-art :global(img){display:block;width:100%;height:100%;object-fit:cover;object-position:var(--position)}
-.family-navigation{display:flex;align-items:center;justify-content:center;gap:.8rem;margin-top:1rem}.family-navigation p{font-size:.8rem;color:var(--muted)}.family-navigation button{width:44px;height:44px;flex:none;border:1px solid var(--line);background:#fff5e9}
-@media(max-width:1100px){.voices{grid-template-columns:repeat(2,minmax(0,1fr))}.faces{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:700px){.voices{grid-template-columns:minmax(0,1fr);gap:16px}.voices .card{grid-template-columns:84px minmax(0,1fr);gap:16px;padding:20px 20px 24px;border-radius:62px 12px 12px 12px}.voices .photo{width:84px;height:96px;border-radius:42px 42px 6px 6px}.voices h3{font-size:1.6rem}blockquote p{font-size:1rem}.faces{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}.faces h3{font-size:1.12rem}}
+.family{--copper:#b17451;--cocoa:#35231f;--ivory:#fff5e9;--frame:#e8ccb5}
+.family-heading{text-align:center;margin-bottom:clamp(1.15rem,3vw,2rem)}
+.family-heading img{width:46px;height:auto;margin:0 auto .4rem}
+.family-heading h2{color:var(--cocoa);font-size:clamp(2.65rem,6.8vw,5.6rem)}
+.family-heading p{color:#6f5444;font-size:.86rem;margin-top:.55rem}
+.family-gallery{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(16px,2vw,25px) clamp(8px,1.2vw,16px);margin:0;padding:0;list-style:none}
+.family-frame-switch{margin:0 auto clamp(.8rem,2vw,1.35rem);max-width:1010px;text-align:right}
+.family-frame-switch[hidden]{display:none}
+.family-frame-switch summary{display:list-item;width:fit-content;margin-left:auto;cursor:pointer;padding:.35rem .2rem;color:var(--rust);font-size:.78rem}
+.family-frame-tools{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.45rem;margin:.5rem 0 0}
+.family-frame-tools button{min-height:44px;padding:.45rem .85rem;border:1px solid #ceb5a0;border-radius:999px;background:transparent;color:var(--cocoa);font-size:.81rem}
+.family-frame-tools button[aria-pressed=true]{border-color:var(--cocoa);background:var(--cocoa);color:var(--ivory)}
+.family-frame-tools button:hover:not([aria-pressed=true]){background:#f3e3d3}
+.family-tile,.family-dialog-art{--wash:#eed2b9;--light:#f8e6d4;--silhouette:#8c5d49;--silhouette-light:#a9765e}
+[data-tone="1"]{--wash:#e5c0bd;--light:#f6deda;--silhouette:#805452;--silhouette-light:#a66f6c}
+[data-tone="2"]{--wash:#d9c1a6;--light:#f3e0c7;--silhouette:#765d49;--silhouette-light:#97775d}
+[data-tone="3"]{--wash:#dcbbae;--light:#f3d9cb;--silhouette:#805243;--silhouette-light:#a56e59}
+[data-tone="4"]{--wash:#e8c5a5;--light:#f6e0bf;--silhouette:#85553d;--silhouette-light:#ab7658}
+.family-tile{min-width:0}
+.family-frame{position:relative;aspect-ratio:4/5;border:1px solid var(--frame-accent);background:radial-gradient(ellipse at 38% 24%,var(--light),var(--wash) 76%);overflow:hidden;border-radius:var(--petal);box-shadow:inset 0 0 0 var(--rim) #fff6e9af}
+.family-frame::after{content:'';position:absolute;pointer-events:none;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 var(--rim) #fff6e9af}
+.family-brand-plate{display:none}
+.family[data-frame-style=mosaic] .family-gallery{grid-template-columns:repeat(7,minmax(0,1fr));align-items:start;max-width:1240px;width:100%;margin-inline:auto;gap:clamp(5px,.7vw,9px)}
+.family[data-frame-style=mosaic] .family-gallery>li{grid-row:var(--wide-row);grid-column:var(--wide-col)}
+.family[data-frame-style=mosaic] .family-brand-plate{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(.35rem,1vw,.65rem);min-width:0;aspect-ratio:1.08;padding:.35rem;text-align:center;color:#602f26;background:radial-gradient(ellipse at 75% 25%,#f3d7ba,#fbefe0 73%);border:1px solid #dec0a6}
+.family[data-frame-style=mosaic] .family-brand-plate{container-type:inline-size;min-height:0;gap:5%}
+.family-brand-plate img{width:42%;max-width:60px;max-height:43%;object-fit:contain;height:auto}
+.family-brand-plate span{font:400 clamp(.65rem,13cqi,1.35rem)/1.04 var(--serif);letter-spacing:-.035em}
+.family[data-frame-style=mosaic] .family-tile{position:relative;container-type:inline-size}
+.family[data-frame-style=mosaic] .family-frame{aspect-ratio:1.08;border:0;border-radius:0;box-shadow:none}
+.family[data-frame-style=mosaic] .family-art{filter:grayscale(1) sepia(.13)}
+.family[data-frame-style=mosaic] .family-tile:focus-within .family-art,.family[data-frame-style=mosaic] .family-tile:hover .family-art{filter:none}
+.family[data-frame-style=mosaic] .family-frame::after{box-shadow:none;background:linear-gradient(90deg,var(--frame-accent),#f0b77e) var(--light-side) bottom / var(--mark) 2px no-repeat}
+.family[data-frame-style=mosaic] .family-caption{position:absolute;inset:auto 0 0;min-height:0;margin:0;padding:1.1em .2em .45em;background:linear-gradient(transparent,#241813eb);color:#fff8ef;pointer-events:none;font:600 clamp(.5rem,9cqi,.86rem)/1.25 var(--sans);white-space:nowrap}
+.family[data-frame-style=mosaic] .family-tile button svg{right:4px;top:4px;bottom:auto;width:22px;height:22px;padding:4px}
+.family[data-frame-style=inlay] .family-gallery{grid-template-columns:repeat(4,minmax(0,1fr));max-width:960px;margin-inline:auto;gap:clamp(12px,2vw,25px)}
+.family[data-frame-style=inlay] .family-frame{clip-path:var(--bevel);border:0;border-radius:0;background:var(--frame-accent);padding:3px}
+.family[data-frame-style=inlay] .family-art{clip-path:var(--bevel);background:radial-gradient(ellipse at 38% 24%,var(--light),var(--wash) 76%)}
+.family[data-frame-style=inlay] .family-frame::after{box-shadow:none;background:linear-gradient(90deg,transparent 0 var(--mark),#fff5e9 0 calc(var(--mark) + 12%),transparent 0) top / 100% 2px no-repeat}
+.family[data-frame-style=film] .family-gallery{background:#35231f;padding:clamp(.55rem,2vw,1.6rem);gap:clamp(.65rem,1.5vw,1.35rem);border:1px solid #654132}
+.family[data-frame-style=film] .family-frame{border:0;border-radius:0;padding:4px 5px 8px 13px;background:#251916;box-shadow:none}
+.family[data-frame-style=film] [data-frame-side=right] .family-frame{padding:4px 13px 8px 5px}
+.family[data-frame-style=film] .family-art{background:radial-gradient(ellipse at 38% 24%,var(--light),var(--wash) 76%)}
+.family[data-frame-style=film] .family-frame::after{box-shadow:none;background:repeating-linear-gradient(0deg,#dba77d 0 4px,transparent 4px 11px) var(--light-side) center / 6px var(--mark) no-repeat,linear-gradient(90deg,var(--frame-accent),#f5c897,var(--frame-accent)) bottom / 100% 2px no-repeat}
+.family[data-frame-style=film] .family-caption{color:var(--ivory)}
+.family-caption{min-height:2.5em;margin-top:.55rem;text-align:center;color:var(--cocoa);font:400 clamp(.88rem,1.55vw,1.15rem)/1.25 var(--serif);text-wrap:balance;overflow-wrap:anywhere}
+.family-art,.family-dialog-art{overflow:hidden}
+.family-art{height:100%}
+.family-art img,.family-dialog-art :global(img){display:block;width:100%;height:100%;object-fit:cover}
+.family-tile button{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color:var(--ivory)}
+.family-tile button[hidden]{display:none}
+.family-tile button svg{position:absolute;right:7px;bottom:7px;width:28px;height:28px;padding:6px;background:#3c2824eb;border-radius:50%}
+.family[data-frame-style=inlay] [data-frame-side=left] button svg{right:auto;left:7px}
+.family-tile button:hover svg,.family-tile button:focus-visible svg{background:#773f2e}
+.family-tile button:focus-visible{outline:2px solid #613322;outline-offset:-4px}
+.family-join{display:inline-flex;align-items:center;min-height:44px;margin-top:1rem;color:var(--rust);font-size:.9rem;font-weight:600;text-decoration:underline;text-underline-offset:.22em}
+.family-dialog{width:min(420px,calc(100vw - 28px));border-top:3px solid var(--copper);border-radius:5px;padding:1rem}
+.family-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:.8rem}
+.family-dialog-head h3{font-size:clamp(1.3rem,5vw,1.8rem)}
+.family-close{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--ivory);font-size:1.4rem}
+.family-dialog-art{width:min(100%,290px,50svh);aspect-ratio:4/5;margin:auto;border:1px solid #b183674f;border-radius:48% 48% 4px 4px / 29% 29% 4px 4px;background:radial-gradient(ellipse at 38% 24%,var(--light),var(--wash) 76%)}
+.family-dialog[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 28px);overflow:hidden}
+.family-dialog-head,.family-navigation{flex:none}
+.family-dialog-body{min-height:0;overflow-y:auto}
+.family-dialog-quote{margin:0}.family-dialog-quote[hidden]{display:none}
+.family-dialog-quote :global(p){font-size:1.05rem;line-height:1.7;color:#4d392f}
+.family-dialog-quote :global(p+p){margin-top:.85em}
+@media(min-width:760px){
+ .family-dialog[data-has-quote]{width:min(860px,calc(100vw - 48px));padding:1.5rem}
+ .family-dialog[data-has-quote] .family-dialog-body{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:2.4rem;align-items:center}
+}
+@media(max-width:759px){
+ .family-dialog[data-has-quote] .family-dialog-art{width:min(52%,190px)}
+ .family-dialog-quote{padding:1.2rem .25rem .3rem}
+}
+.family-navigation{display:flex;align-items:center;justify-content:center;gap:.8rem;margin-top:1rem}
+.family-navigation p{font-size:.8rem;text-align:center;color:var(--muted)}
+.family-navigation button{width:44px;height:44px;flex:none;border:1px solid var(--line);background:var(--ivory)}
+@media(max-width:850px){
+ .family-gallery{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .family[data-frame-style=mosaic] .family-gallery{grid-template-columns:repeat(5,minmax(0,1fr));width:calc(100% + 24px);margin-inline:-12px}
+ .family[data-frame-style=mosaic] .family-gallery>li{grid-row:var(--medium-row);grid-column:var(--medium-col)}
+}
+@media(max-width:560px){
+ .family-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .family[data-frame-style=mosaic] .family-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .family[data-frame-style=mosaic] .family-gallery>li{grid-row:var(--small-row);grid-column:var(--small-col)}
+ .family[data-frame-style=inlay] .family-gallery{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}
+ .family[data-frame-style=film] .family-gallery{column-gap:7px}
+ .family-tile button svg{right:4px;bottom:4px;width:22px;height:22px;padding:4px}
+}
 </style>
