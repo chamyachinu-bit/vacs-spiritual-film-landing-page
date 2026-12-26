@@ -21,12 +21,12 @@
  const BASE=[138,143],HEART=[138.3,99],BOX=[74,54,128,103];
  const clamp=n=>Math.max(0,Math.min(1,n)),part=(t,a,b)=>clamp((t-a)/(b-a)),ease=n=>n*n*(3-2*n),out=n=>1-Math.pow(1-n,4),mix=(a,b,n)=>a+(b-a)*n;
  const art=new Image();let artReady=false;art.onload=()=>{artReady=true;paint();};art.onerror=()=>finish();art.src='/assets/brand/vacs-lotus.svg';
- const photo=new Image();photo.onload=photo.onerror=()=>{photoReady=true;};photo.src=matchMedia('(min-width:901px)').matches?'/assets/generated/cover-home-desktop.webp':'/assets/generated/cover-home-mobile.webp';
  const frame=now=>{
   if(!box.isConnected)return;
   if(!artReady){requestAnimationFrame(frame);return;}
   if(!start)start=now;
   const t=now-start;
+  photoReady=photoReady||!!document.querySelector('.hero-art img')?.complete;
   // Open once the whole logo has been seen and the hero photo is there; never wait longer than 1.4s for it.
   if(!openAt&&(skipped||(t>2150&&(photoReady||t>3550))))openAt=now;
   const iris=openAt?clamp((now-openAt)/1150):0,near=iris*iris*(1.6-.6*iris),cut=clamp(iris*2.6);

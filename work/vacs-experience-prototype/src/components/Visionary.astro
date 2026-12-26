@@ -8,13 +8,13 @@ const chapters = detailed ? content.visionaryDetails.split(/\n(?=The Vision That
   const title = index ? lines.shift() : undefined;
   return { title, paragraphs: lines.join('\n').trim().split(/\n\s*\n/).filter(Boolean) };
 }) : [];
-const chapterIcons = ['film-media', 'community'];
+const chapterIcons = ['film-media.png', 'one-world.svg'];
 ---
 {detailed && chapters.length ? <section class="visionary-profile" id="dadashreeji" aria-labelledby="visionary-title">
  <div class="profile-intro">
   <div class="shell profile-layout">
    <figure class="profile-portrait">
-    <img class="portrait-photo" src="/assets/images/dadashreeji.webp" width="959" height="1400" alt="Prem Avataar Maitreya Dadashreeji"/>
+    <img class="portrait-photo" src="/assets/images/dadashreeji.webp" srcset="/assets/images/dadashreeji-640.webp 640w, /assets/images/dadashreeji.webp 959w" sizes="min(390px,90vw)" width="959" height="1400" alt="Prem Avataar Maitreya Dadashreeji"/>
    </figure>
    <div class="profile-lead">
     <p class="eyebrow">Our visionary and guiding light</p>
@@ -26,7 +26,7 @@ const chapterIcons = ['film-media', 'community'];
  <div class="profile-chapters paper">
   <div class="shell biography chapter-flow">
    {chapters.slice(1).map((chapter,i)=><section class="bio-chapter" aria-labelledby={`visionary-chapter-${i}`}>
-    <div class="chapter-icon" aria-hidden="true"><img src={`/assets/icons/${chapterIcons[i]}.png`} width="116" height="116" loading="lazy" alt=""/></div>
+    <div class="chapter-icon" aria-hidden="true"><img src={`/assets/icons/${chapterIcons[i]}`} width="116" height="116" loading="lazy" alt=""/></div>
     <div class="chapter-text">
      <h3 id={`visionary-chapter-${i}`}>{chapter.title}</h3>
      {chapter.paragraphs.map(p=><p>{p}</p>)}
@@ -44,7 +44,7 @@ const chapterIcons = ['film-media', 'community'];
  </div>
 </section> : <section class="section visionary" id="dadashreeji" aria-labelledby="visionary-title">
  <div class="shell visionary-layout">
-  <figure><img src="/assets/images/dadashreeji.webp" width="959" height="1400" loading="lazy" alt="Prem Avataar Maitreya Dadashreeji"/></figure>
+  <figure><img src="/assets/images/dadashreeji.webp" srcset="/assets/images/dadashreeji-640.webp 640w, /assets/images/dadashreeji.webp 959w" sizes="min(390px,90vw)" width="959" height="1400" loading="lazy" alt="Prem Avataar Maitreya Dadashreeji"/></figure>
   <div class="copy"><p class="eyebrow">Our visionary and guiding light</p><h2 id="visionary-title">Prem Avataar<br/><img class="visionary-name" src="/assets/brand/dadashreeji-gabriola.svg" width="656" height="95" alt="Maitreya Dadashreeji"/></h2>
    {content.visionary.map(p=><p>{p}</p>)}
    {!detailed && <a href="/visionary" class="text-link">Visionary <span aria-hidden="true">→</span></a>}

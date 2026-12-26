@@ -19,7 +19,7 @@ const chapters=[['introduction','Our story'],['pillars','Pillars'],['vision-miss
   <nav class="chapter-index" aria-label="About chapters">{chapters.map(([id,label])=><a href={`#${id}`}>{label}</a>)}<a class="chapter-services" href="/our-services">Our Services <span aria-hidden="true">↗</span></a></nav>
   <div class="about-reading">
    <section class="reading-section" id="introduction"><h2>Our story</h2>{content.aboutDetails.map(p=><p>{p}</p>)}</section>
-   <section class="reading-section" id="pillars"><h2>Three Pillars</h2><div class="pillar-details">{content.pillars.map((p,i)=><article><img src={`/assets/icons/${['cultural-roots','spiritual-growth','community'][i]}.png`} width="116" height="116" alt="" loading="lazy"/><div><h3>{p.title}</h3><p>{p.description}</p></div></article>)}</div></section>
+   <section class="reading-section" id="pillars"><h2>Three Pillars</h2><div class="pillar-details">{content.pillars.map((p,i)=><article><img src={`/assets/icons/${['cultural-roots.png','spiritual-growth.png','one-world.svg'][i]}`} width="116" height="116" alt="" loading="lazy"/><div><h3>{p.title}</h3><p>{p.description}</p></div></article>)}</div></section>
    <VisionMission/><Values/>
    <section class="reading-section" id="why-vacs"><h2>Why VACS?</h2><div class="why-list">{content.why.map(p=>{const [heading,...text]=p.split(' - ');return <article><h3>{heading}</h3><p>{text.join(' - ')}</p></article>})}</div></section>
   </div>

@@ -1,11 +1,11 @@
 ---
 import { content } from '../data/content';
 const [lead,promise,...approach]=content.about;
-const icons=['cultural-roots','spiritual-growth','community'];
+const icons=['cultural-roots.png','spiritual-growth.png','one-world.svg'];
 ---
 <section class="section about paper" id="about" aria-labelledby="about-title">
  <div class="shell about-copy"><h2 id="about-title">About Us</h2><p class="lead" data-about-paragraph>{lead}</p><p class="promise" data-about-paragraph>{promise}</p><div class="approach">{approach.map(p=><p data-about-paragraph>{p}</p>)}<a class="text-link desktop-guiding" href="#dadashreeji">Know more <span aria-hidden="true">→</span></a></div></div>
- <div class="shell pillars" id="pillars" aria-label="Three Pillars">{content.pillars.map((p,i)=><article><img src={`/assets/icons/${icons[i]}.png`} width="116" height="116" alt="" loading="lazy"/><h3>{p.title}</h3><p>{p.description}</p></article>)}</div>
+ <div class="shell pillars" id="pillars" aria-label="Three Pillars">{content.pillars.map((p,i)=><article><img src={`/assets/icons/${icons[i]}`} width="116" height="116" alt="" loading="lazy"/><h3>{p.title}</h3><p>{p.description}</p></article>)}</div>
  <div class="shell mobile-guiding"><a class="text-link" href="#dadashreeji">Know more <span aria-hidden="true">→</span></a></div>
 </section>
 <style>
