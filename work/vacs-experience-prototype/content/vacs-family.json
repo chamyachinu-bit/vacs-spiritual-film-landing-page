@@ -14,18 +14,84 @@
     "Saanve"
   ],
   "portraits": {
-    "Shraddha Das": {"src":"/assets/images/shraddha-das.png","position":"50% 37%"}
+    "Kunika Sadanand": {
+      "src": "/assets/family/kunika-sadanand-card.webp",
+      "full": "/assets/family/kunika-sadanand.webp"
+    },
+    "Taher Shabir": {
+      "src": "/assets/family/taher-shabir-card.webp",
+      "full": "/assets/family/taher-shabir.webp"
+    },
+    "Robin Bhatt": {
+      "src": "/assets/family/robin-bhatt-card.webp",
+      "full": "/assets/family/robin-bhatt.webp"
+    },
+    "Amit Roy": {
+      "src": "/assets/family/amit-roy-card.webp",
+      "full": "/assets/family/amit-roy.webp"
+    },
+    "Aditya Narayan": {
+      "src": "/assets/family/aditya-narayan-card.webp",
+      "full": "/assets/family/aditya-narayan.webp"
+    },
+    "Chandan Roy Sanyal": {
+      "src": "/assets/family/chandan-roy-sanyal-card.webp",
+      "full": "/assets/family/chandan-roy-sanyal.webp"
+    },
+    "Shraddha Das": {
+      "src": "/assets/images/shraddha-das.png",
+      "position": "50% 37%"
+    },
+    "Anita Dongre": {
+      "src": "/assets/family/anita-dongre-card.webp",
+      "full": "/assets/family/anita-dongre.webp"
+    },
+    "Elan": {
+      "src": "/assets/family/elan-card.webp",
+      "full": "/assets/family/elan.webp"
+    },
+    "Saanve": {
+      "src": "/assets/family/saanve-card.webp",
+      "full": "/assets/family/saanve.webp"
+    }
   },
   "placeholderCount": 6,
   "quotes": [
-    {"text":"The creative industry is mentally demanding, with constant pressure, competition and uncertainty. Having consistent mental and moral support makes all the difference.\n\nMy fear of not getting opportunities has completely vanished, allowing me to feel more secure, confident and free to express my creativity.","attribution":"— Elan"},
-    {"text":"Sometimes, we don’t realise the emotional patterns and unresolved feelings we carry within us and how they affect our lives. Being a sensitive person, this inner work was something I truly needed.\n\nThe transformation has been profound. It has helped me understand myself better, become more aware of my emotions, and realise that when we change within, our relationship with the external world changes too.","attribution":"— Shraddha Das"},
-    {"text":"Having spent years in the industry, I feel the pressures have become more constant, with social media bringing scrutiny into every aspect of life.\n\nMy spiritual journey with Maitreya Dadashreeji has helped me build a deeper connection with myself and around, and most importantly finding the strength by looking within.\n\nFor me, this journey and its merits is reflected in how I live, treat others, face my challenges and bring compassion into my everyday actions.","attribution":"— Kunickaa ji"},
-    {"text":"An artist travels out of his own skin and takes an outward journey into his art, his role, his performance, his writing …But in order to do this effectively the artist needs to return to his own skin, his own breath, his own truth to start the process of creation again. This journey back is the road of spirituality. It is essential for the core of every artist.","attribution":"— Makarand Deshpande"},
-    {"text":"As actors we are always wearing masks of the characters we play. We never get to really meet ourselves. We get lost in the roles and paparazzi. We only meet ourselves when we get older or when there is no work. By then it is very difficult to deal with that situation when people don’t recognise you anymore, people don’t give you work anymore… So you need to meet yourself at the right time, early on and this happens only on the spiritual path. Spirituality is most essential for actors to be true to themselves and deal with, not just the highs but also to face the lows of this career path.","attribution":"— Smita Jayakar"},
-    {"text":"Films don’t just entertain, they teach us how to feel, love, and become. Without sanskārs – values, art turns into content. With them, cinema becomes conscience. And in returning to our roots, we don’t go back, we go deeper!","attribution":"— Kajal Aggarwal"},
-    {"text":"Creativity is heavily dependant on the most miraculous piece of machinery called the mind. To evolve in our creativity we first need to evolve our mind. The most user friendly application that I have come across to help me achieve this is – Spirituality! The spiritual path guided by Maitreya Dadashreeji has helped me open the doors and windows of my mind to the universe which has helped me harness my creative flow. If creativity is like the Earth then spirituality is the Sun to our Earth.","attribution":"— Addinath Kothare"},
-    {"text":"The struggle ends. The struggle to win, to be famous, to be rich. When you meet your higher self within and realize that your life’s purpose is beyond this maze—where it is easy to get lost, lose confidence, and where your integrity is constantly tested—you are left with no guidance. That’s when a strong value system helps you realize that I am just an actor and this is my work, but there is more to my life’s purpose.","attribution":"— Aaditi Pohankar"},
-    {"text":"Spirituality is not a separate path of life but an added strength to live the same life in a better way.","attribution":"— Maitreyi Saundarya"}
+    {
+      "text": "The creative industry is mentally demanding, with constant pressure, competition and uncertainty. Having consistent mental and moral support makes all the difference.\n\nMy fear of not getting opportunities has completely vanished, allowing me to feel more secure, confident and free to express my creativity.",
+      "attribution": "— Elan"
+    },
+    {
+      "text": "Sometimes, we don’t realise the emotional patterns and unresolved feelings we carry within us and how they affect our lives. Being a sensitive person, this inner work was something I truly needed.\n\nThe transformation has been profound. It has helped me understand myself better, become more aware of my emotions, and realise that when we change within, our relationship with the external world changes too.",
+      "attribution": "— Shraddha Das"
+    },
+    {
+      "text": "Having spent years in the industry, I feel the pressures have become more constant, with social media bringing scrutiny into every aspect of life.\n\nMy spiritual journey with Maitreya Dadashreeji has helped me build a deeper connection with myself and around, and most importantly finding the strength by looking within.\n\nFor me, this journey and its merits is reflected in how I live, treat others, face my challenges and bring compassion into my everyday actions.",
+      "attribution": "— Kunickaa ji"
+    },
+    {
+      "text": "An artist travels out of his own skin and takes an outward journey into his art, his role, his performance, his writing …But in order to do this effectively the artist needs to return to his own skin, his own breath, his own truth to start the process of creation again. This journey back is the road of spirituality. It is essential for the core of every artist.",
+      "attribution": "— Makarand Deshpande"
+    },
+    {
+      "text": "As actors we are always wearing masks of the characters we play. We never get to really meet ourselves. We get lost in the roles and paparazzi. We only meet ourselves when we get older or when there is no work. By then it is very difficult to deal with that situation when people don’t recognise you anymore, people don’t give you work anymore… So you need to meet yourself at the right time, early on and this happens only on the spiritual path. Spirituality is most essential for actors to be true to themselves and deal with, not just the highs but also to face the lows of this career path.",
+      "attribution": "— Smita Jayakar"
+    },
+    {
+      "text": "Films don’t just entertain, they teach us how to feel, love, and become. Without sanskārs – values, art turns into content. With them, cinema becomes conscience. And in returning to our roots, we don’t go back, we go deeper!",
+      "attribution": "— Kajal Aggarwal"
+    },
+    {
+      "text": "Creativity is heavily dependant on the most miraculous piece of machinery called the mind. To evolve in our creativity we first need to evolve our mind. The most user friendly application that I have come across to help me achieve this is – Spirituality! The spiritual path guided by Maitreya Dadashreeji has helped me open the doors and windows of my mind to the universe which has helped me harness my creative flow. If creativity is like the Earth then spirituality is the Sun to our Earth.",
+      "attribution": "— Addinath Kothare"
+    },
+    {
+      "text": "The struggle ends. The struggle to win, to be famous, to be rich. When you meet your higher self within and realize that your life’s purpose is beyond this maze—where it is easy to get lost, lose confidence, and where your integrity is constantly tested—you are left with no guidance. That’s when a strong value system helps you realize that I am just an actor and this is my work, but there is more to my life’s purpose.",
+      "attribution": "— Aaditi Pohankar"
+    },
+    {
+      "text": "Spirituality is not a separate path of life but an added strength to live the same life in a better way.",
+      "attribution": "— Maitreyi Saundarya"
+    }
   ]
 }

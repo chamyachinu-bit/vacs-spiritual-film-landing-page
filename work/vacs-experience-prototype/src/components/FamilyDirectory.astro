@@ -4,7 +4,7 @@ import family from '../../content/vacs-family.json';
 import FamilySilhouette from './FamilySilhouette.astro';
 type Quote = { text: string; attribution?: string };
 const quotes: Quote[] = family.quotes;
-const portraits: Record<string, {src: string; position?: string}> = family.portraits;
+const portraits: Record<string, {src: string; full?: string; position?: string}> = family.portraits;
 const slots = [
  ...family.members.map(name=>({name, portrait:portraits[name]})),
  ...Array.from({length:family.placeholderCount},()=>({name:undefined,portrait:undefined})),
@@ -41,7 +41,7 @@ function frameTokens(i:number){
  <header class="family-heading">
   <img src="/assets/brand/lotus-line.svg" width="400" height="400" alt=""/>
   <h2 id="family-title">VACS Family</h2>
-  {slots.some(({portrait})=>!portrait)&&<p>Member photographs coming soon.</p>}
+  {slots.some(({portrait})=>!portrait)&&<p>More member photographs coming soon.</p>}
  </header>
 
  {import.meta.env.DEV&&<details class="family-frame-switch" data-frame-tools hidden>
@@ -61,7 +61,7 @@ function frameTokens(i:number){
    <div class="family-frame">
     <div class="family-art">
      {portrait
-       ? <img src={portrait.src} width="320" height="400" style={`object-position:${portrait.position??'center'}`} loading="lazy" alt=""/>
+       ? <img src={portrait.src} data-full={portrait.full} width="320" height="400" style={`object-position:${portrait.position??'center'}`} loading="lazy" alt=""/>
        : <FamilySilhouette variant={(i+Math.floor(i/6))%6}/>}
     </div>
     <button type="button" data-family-card aria-label={name?`Open portrait preview for ${name}`:`Open future member placeholder ${i-family.members.length+1}`} aria-haspopup="dialog" hidden>
@@ -128,6 +128,7 @@ document.querySelectorAll<HTMLElement>('[data-family-directory]').forEach(root=>
   title.textContent=tile.querySelector('.family-caption')!.textContent;
   art.dataset.tone=tile.dataset.tone;
   art.replaceChildren(...Array.from(portrait.children,child=>child.cloneNode(true)));
+  const photo=art.querySelector<HTMLImageElement>('img[data-full]');if(photo){photo.src=photo.dataset.full!;photo.loading='eager';}
   status.textContent=portrait.querySelector('img')?`Portrait ${active+1} of ${cards.length}`:'Member photograph coming soon.';
  }
  cards.forEach((card,i)=>{
@@ -173,12 +174,12 @@ document.querySelectorAll<HTMLElement>('[data-family-directory]').forEach(root=>
 .family[data-frame-style=mosaic] .family-brand-plate{container-type:inline-size;min-height:0;gap:5%}
 .family-brand-plate img{width:42%;max-width:60px;max-height:43%;object-fit:contain;height:auto}
 .family-brand-plate span{font:400 clamp(.65rem,13cqi,1.35rem)/1.04 var(--serif);letter-spacing:-.035em}
-.family[data-frame-style=mosaic] .family-tile{position:relative}
+.family[data-frame-style=mosaic] .family-tile{position:relative;container-type:inline-size}
 .family[data-frame-style=mosaic] .family-frame{aspect-ratio:1.08;border:0;border-radius:0;box-shadow:none}
 .family[data-frame-style=mosaic] .family-art{filter:grayscale(1) sepia(.13)}
 .family[data-frame-style=mosaic] .family-tile:focus-within .family-art,.family[data-frame-style=mosaic] .family-tile:hover .family-art{filter:none}
 .family[data-frame-style=mosaic] .family-frame::after{box-shadow:none;background:linear-gradient(90deg,var(--frame-accent),#f0b77e) var(--light-side) bottom / var(--mark) 2px no-repeat}
-.family[data-frame-style=mosaic] .family-caption{position:absolute;inset:auto 0 0;min-height:0;margin:0;padding:.75em .5em .4em;background:linear-gradient(transparent,#241813eb);color:#fff8ef;pointer-events:none;font:600 clamp(.69rem,1.12vw,.86rem)/1.25 var(--sans);text-wrap:balance}
+.family[data-frame-style=mosaic] .family-caption{position:absolute;inset:auto 0 0;min-height:0;margin:0;padding:1.1em .2em .45em;background:linear-gradient(transparent,#241813eb);color:#fff8ef;pointer-events:none;font:600 clamp(.5rem,9cqi,.86rem)/1.25 var(--sans);white-space:nowrap}
 .family[data-frame-style=mosaic] .family-tile button svg{right:4px;top:4px;bottom:auto;width:22px;height:22px;padding:4px}
 .family[data-frame-style=inlay] .family-gallery{grid-template-columns:repeat(4,minmax(0,1fr));max-width:960px;margin-inline:auto;gap:clamp(12px,2vw,25px)}
 .family[data-frame-style=inlay] .family-frame{clip-path:var(--bevel);border:0;border-radius:0;background:var(--frame-accent);padding:3px}

@@ -1,8 +1,8 @@
 ---
-import { trustees } from '../data/content';
+import { trustees, committee } from '../data/content';
 const {directory=false}=Astro.props;
 import crops from '../../content/portrait-crops.json';
-const groups=[{id:'trustees',label:'Board of Trustees',people:trustees}];
+const groups=[{id:'trustees',label:'Board of Trustees',people:trustees},...(directory?[{id:'committee',label:'Managing Committee',people:committee}]:[])];
 ---
 <section class:list={['section','members','paper',{'directory':directory}]} id="members" aria-label={directory?'Member profiles':undefined} aria-labelledby={directory?undefined:'members-title'}><div class="shell">{!directory&&<div class="section-heading center"><h2 id="members-title">Our Members</h2></div>}
 {groups.map((g,groupIndex)=><section class="people-group" id={g.id} aria-labelledby={`${g.id}-title`}><h3 class="eyebrow" id={`${g.id}-title`}>{g.label}</h3><div class:list={['portrait-grid',{'committee':groupIndex===1}]}>{g.people.map((p,i)=>{

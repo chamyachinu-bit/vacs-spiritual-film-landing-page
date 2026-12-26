@@ -1,0 +1,29 @@
+---
+// Content-first layout: names and words lead, pictures stay small on the thread.
+// It is the "Simple" design at every width, and what Golden thread shows on phones.
+import { programGroups } from '../../data/programs';
+const ogee='M0 1V.36C0 .23 .1 .19 .2 .155C.33 .11 .45 .08 .5 0C.55 .08 .67 .11 .8 .155C.9 .19 1 .23 1 .36V1Z';
+---
+<div class="simple paper">
+ <svg width="0" height="0" class="defs" aria-hidden="true"><clipPath id="simple-ogee" clipPathUnits="objectBoundingBox"><path d={ogee}/></clipPath></svg>
+ <h1>Our Services</h1>
+ {programGroups.map(g=><section data-item={g.id} aria-labelledby={`simple-${g.id}`}>
+  <h2 id={`simple-${g.id}`}>{g.title}</h2>
+  <div class="rows">{g.items.map(s=><article data-item={s.id}>
+   <div class="arch"><img src={`/assets/services/stock/${s.image}-small.webp`} width="260" height="340" alt="" loading="lazy"/></div>
+   <div><h3>{s.name}</h3>{s.tagline&&<p class="tagline">{s.tagline}</p>}{s.text.map(p=><p>{p}</p>)}{s.terms.length>0&&<p class="terms">{s.terms.join(', ')}</p>}</div>
+  </article>)}</div>
+ </section>)}
+</div>
+<style>
+.defs{position:absolute}.simple{--arch:130px;--gap:44px;padding:64px 0 30px}.simple>h1,.simple section{width:min(860px,100% - 64px);margin-inline:auto}
+h1{font-size:clamp(4rem,7vw,6rem);line-height:1;color:#40231a}
+section{padding-top:64px}h2{font-size:2.1rem;line-height:1.2;color:var(--rust);max-width:22ch;margin-bottom:40px}
+.rows{position:relative;display:grid;gap:56px}
+.rows:before{content:'';position:absolute;left:calc(var(--arch)/2);top:20px;bottom:0;width:1.5px;margin-left:-.75px;background:linear-gradient(#d99a4e 92%,transparent);transform-origin:50% 0}
+article{position:relative;display:grid;grid-template-columns:var(--arch) minmax(0,1fr);gap:var(--gap);align-items:start}
+.arch{position:relative;aspect-ratio:.765;padding:0 0 10px;background:var(--cream)}.arch img{width:100%;height:100%;object-fit:cover;clip-path:url(#simple-ogee)}
+h3{font-size:2.5rem;line-height:1.1;color:#40231a}article p{margin-top:14px;max-width:62ch;line-height:1.7;color:#5a4b42}article .tagline{margin-top:10px;font:400 1.3rem/1.4 var(--serif);color:var(--rust)}article .terms{font:400 1.15rem/1.5 var(--serif);color:#40231a}
+@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.rows:before{animation:draw linear both;animation-timeline:view();animation-range:entry 20% exit 0%}@keyframes draw{from{transform:scaleY(0)}to{transform:scaleY(1)}}}}
+@media(max-width:900px){.simple{--arch:56px;--gap:18px;padding:34px 0 10px}.simple>h1,.simple section{width:calc(100% - 40px)}h1{font-size:clamp(3rem,14.5vw,4.4rem)}section{padding-top:38px}h2{font-size:1.45rem;margin-bottom:30px}.rows{gap:42px}.arch{padding-bottom:6px;margin-top:3px}h3{font-size:1.95rem}article p{margin-top:11px;font-size:1rem;line-height:1.65}article .tagline{margin-top:7px;font-size:1.16rem}article .terms{font-size:1.08rem}}
+</style>
