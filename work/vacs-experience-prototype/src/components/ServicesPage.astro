@@ -1,17 +1,8 @@
 ---
-// Photos are never cropped. In a row, each photo's width is proportional to its aspect ratio, so all
-// heights match and the row fills the column. A single photo shares its row with the text at the golden
-// ratio: a wide photo takes 61.8%, a tall one 38.2%, which keeps their visual weight about equal.
+// The lotus cover opens onto the painting, then every service follows on the golden thread.
+import GoldenThread from './services/GoldenThread.astro';
 import { programGroups } from '../data/programs';
 import { contribute } from '../data/content';
-type Photo={image:string,width:number,height:number,alt:string};
-const src=(p:Photo)=>`/assets/services/stock/${p.image}.webp`,ratio=(p:Photo)=>+(p.width/p.height).toFixed(4);
-// Combined aspect ratio decides the layout: two tall photos together make one wide block.
-const shapeOf=(r:number)=>r<1?'tall':r<2?'wide':'row';
-const groups=programGroups.map(g=>({...g,items:g.items.map(s=>{
- const photos:Photo[]=s.photos??[{image:s.image,width:s.width,height:s.height,alt:s.alt}];
- return {...s,photos,shape:shapeOf(photos.reduce((sum,p)=>sum+ratio(p),0))};
-})}));
 ---
 <div class="services" id="service-index">
  <header class="cover">
@@ -22,20 +13,13 @@ const groups=programGroups.map(g=>({...g,items:g.items.map(s=>{
    </div>
    <div class="scene painting">
     <img src="/assets/services/stock/individual-programs.webp" width="1774" height="887" alt="Watercolour of a person meditating, encircled by a ribbon of film from a reel"/>
-    <div class="shell"><h2 id="individual-title">{groups[0].title}</h2></div>
+    <div class="shell"><h2 id="individual-title">{programGroups[0].title}</h2></div>
    </div>
    <svg aria-hidden="true"><path/></svg>
   </div>
   <span class="opened" id="individual"></span>
  </header>
- {groups.map(g=><section class:list={['group',g.id]} id={g.id==='individual'?undefined:g.id} aria-labelledby={`${g.id}-title`}><div class="shell">
-  {g.id!=='individual'&&<h2 id={`${g.id}-title`}>{g.title}</h2>}
-  {g.items.map(s=><article class={s.shape} id={s.id} aria-labelledby={`${s.id}-name`}>
-   <div class="photos">{s.photos.map(p=><img src={src(p)} width={p.width} height={p.height} alt={p.alt} loading="lazy" style={`--r:${ratio(p)}`}/>)}</div>
-   <div class="copy"><div><h3 id={`${s.id}-name`}>{s.name}</h3>{s.tagline&&<p class="tagline">{s.tagline}</p>}</div>
-    <div class="text">{s.text.map(p=><p>{p}</p>)}{s.terms.length>0&&<ul class="terms">{s.terms.map(t=><li>{t}</li>)}</ul>}</div></div>
-  </article>)}
- </div></section>)}
+ <GoldenThread/>
  <section class="join" aria-label="Take part"><div class="shell">{[contribute[0],contribute[2]].map(c=><div><p>{c.text}</p><button class="button" type="button" data-intent={c.intent}>{c.action}</button></div>)}</div></section>
 </div>
 <script>
@@ -60,14 +44,15 @@ if(cover){
   W=stage.clientWidth;H=stage.clientHeight;unit=flower.offsetWidth/1448;x0=flower.offsetLeft+middle[0]*unit;y0=flower.offsetTop+middle[1]*unit;full=Math.hypot(W,H)/2/inner;
   top=cover.getBoundingClientRect().top+scrollY-header.offsetHeight;travel=Math.max(1,cover.offsetHeight-stage.offsetHeight);draw();
  };
- measure();addEventListener('resize',measure);still.addEventListener('change',measure);
+ measure();
+ // The cover grows once it is live, so a link such as /our-services#creative-films is followed again afterwards.
+ const linked=document.getElementById(location.hash.slice(1));if(linked)document.fonts.ready.then(()=>requestAnimationFrame(()=>linked.scrollIntoView({behavior:'instant'})));
+ addEventListener('resize',measure);still.addEventListener('change',measure);
  addEventListener('scroll',()=>{if(!waiting){waiting=true;requestAnimationFrame(draw);}},{passive:true});
 }
 </script>
 <style>
-.services{--head:106px;--gap:12px;--space:clamp(72px,9vw,136px);--title:#40231a;--body:#51433b;--accent:var(--rust);--deep:#2e1c17}
-.services ul{list-style:none;margin:0;padding:0}
-.photos{display:flex;gap:var(--gap)}.photos img{flex:calc(var(--r)*100) 1 0;min-width:0;width:0;height:auto;aspect-ratio:var(--r)}
+.services{--head:106px;--space:clamp(72px,9vw,136px);--title:#40231a;--body:#51433b}
 
 /* The cover holds the screen while the lotus's centre petal opens onto the painting. Without scripts
    or with reduced motion the two scenes simply follow each other. */
@@ -92,32 +77,7 @@ h1{max-width:5em;font-size:clamp(3.4rem,7.4cqw,7rem);line-height:.98;margin-bott
  .painting h2{max-width:9em;font-size:clamp(2.45rem,8.4cqw,4.6rem)}
 }
 
-.group{padding-block:var(--space)}.group h2{max-width:20ch;color:var(--accent);margin-bottom:clamp(40px,5vw,72px)}
-article{scroll-margin-top:24px}article+article{margin-top:var(--space)}
-.copy{max-width:none;color:var(--body);font-size:1.0625rem;line-height:1.75}
-h3{font-size:clamp(2rem,3.3vw,3.1rem);line-height:1.06;color:var(--title)}
-.tagline{margin-top:14px;font:400 1.3rem/1.4 var(--serif);color:var(--accent);text-wrap:balance}
-.text p{max-width:64ch}
-.wide,.tall{display:grid;gap:clamp(32px,5vw,72px);align-items:center}
-.wide{grid-template-columns:61.8fr 38.2fr}.tall{grid-template-columns:38.2fr 61.8fr}
-.wide .text,.tall .text{margin-top:22px}
-.individual .wide:nth-of-type(odd){grid-template-columns:38.2fr 61.8fr}.individual .wide:nth-of-type(odd) .photos{order:1}
-.row .copy{display:grid;grid-template-columns:38.2fr 61.8fr;gap:clamp(32px,5vw,72px);margin-top:32px}
-.terms{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:22px!important;font:400 1.35rem/1.4 var(--serif);color:var(--accent)}
-.collective{--title:#fff3e6;--body:#e2cfc0;--accent:#ffb679;background:var(--deep)}
-
 .join{padding:var(--space) 0}.join .shell{display:grid;grid-template-columns:1fr 1fr;gap:40px clamp(32px,7vw,90px)}.join .shell>div{display:flex;flex-direction:column;align-items:flex-start;gap:26px}.join p{flex:1;max-width:54ch;color:var(--body)}
 
-/* Each photo is uncovered left to right as it scrolls into view, like film moving through a gate. */
-@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
- article .photos img{animation:uncover linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
- @keyframes uncover{from{clip-path:inset(0 70% 0 0)}to{clip-path:inset(0)}}
-}}
-@media(max-width:800px){
- .services{--head:73px;--gap:8px;--space:72px}
- .wide,.tall,.individual .wide:nth-of-type(odd),.row .copy{grid-template-columns:1fr;gap:22px}.individual .wide:nth-of-type(odd) .photos{order:0}
- .row .copy{gap:14px;margin-top:22px}.wide .text,.tall .text{margin-top:14px}
- .row .photos{flex-wrap:wrap}.row .photos img:first-child{flex:0 0 100%}
- .copy{font-size:1.05rem}.join .shell{grid-template-columns:1fr}
-}
+@media(max-width:800px){.services{--head:73px;--space:72px}.join .shell{grid-template-columns:1fr}}
 </style>

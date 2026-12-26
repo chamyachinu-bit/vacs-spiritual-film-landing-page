@@ -7,23 +7,13 @@ const heart = lotusPath(50, 50, 50, 0, 2), petals = lotusPath(50, 50, 50, .5, 2)
 <div class="sv">
  <svg width="0" height="0" class="sv-defs" aria-hidden="true"><clipPath id="sv-lotus" clipPathUnits="objectBoundingBox"><path d={lotusPath(.5,.5,.5,0,4)}/></clipPath>
   <linearGradient id="sv-petal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b58f"/><stop offset="1" stop-color="#e98aa0"/></linearGradient></svg>
- <div class="sv-door" data-door>
-  <div class="sv-door-stage">
-   <h1>Our Services</h1>
-   <svg class="sv-door-petals" aria-hidden="true"><path/></svg>
-   <div class="sv-door-photo"><img src="/assets/services/stock/cover.webp" width="1920" height="1300" alt="A temple beside the Ganges at Rishikesh, with hills behind" loading="lazy"/></div>
-   <svg class="sv-door-line" aria-hidden="true"><path/></svg>
-   <div class="sv-door-copy"><h2 id="individual-title">{individual.title}</h2><ul>{individual.items.map(s=><li><a href={`#${s.id}`}>{s.name}</a></li>)}</ul></div>
-  </div>
- </div>
-
- <section class="sv-path paper" id="individual" aria-labelledby="individual-title">
+ <section class="sv-path paper" aria-labelledby="individual-title">
   <img class="sv-bloom sv-bloom-a" src="/assets/brand/lotus-bloom.svg?v=2" width="400" height="400" alt="" loading="lazy"/>
   <img class="sv-bloom sv-bloom-b" src="/assets/brand/lotus-bloom.svg?v=2" width="400" height="400" alt="" loading="lazy"/>
   <div class="sv-items" data-thread>
    <svg class="sv-thread" aria-hidden="true"><path/></svg>
    {individual.items.map(s=><article class="sv-item" id={s.id} aria-labelledby={`${s.id}-name`}>
-    <figure class="sv-lotus"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="petals" d={petals}/><path class="heart" d={heart}/></svg><div><img src={`/assets/services/stock/${s.image}.webp`} width={s.width} height={s.height} alt={s.alt} loading="lazy" style={`object-position:${s.focus}`}/></div></figure>
+    <figure class="sv-lotus"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="petals" d={petals}/><path class="heart" d={heart}/></svg><div><img src={`/assets/services/stock/${s.image}.webp`} width={s.width} height={s.height} alt={s.alt} loading="lazy" style={`object-position:${s.focus};transform-origin:${s.focus};scale:${s.zoom}`}/></div></figure>
     <div class="sv-copy"><h3 id={`${s.id}-name`}>{s.name}</h3>{s.tagline&&<p class="sv-tagline">{s.tagline}</p>}{s.text.map(p=><p>{p}</p>)}{s.terms.length>0&&<ul class="sv-terms">{s.terms.map(t=><li><img src="/assets/brand/lotus-line.svg?v=2" width="400" height="400" alt="" loading="lazy"/>{t}</li>)}</ul>}</div>
    </article>)}
   </div>
@@ -32,87 +22,62 @@ const heart = lotusPath(50, 50, 50, 0, 2), petals = lotusPath(50, 50, 50, .5, 2)
  <section class="sv-stage" id="collective" aria-labelledby="collective-title">
   <h2 id="collective-title">{collective.title}</h2>
   <div class="sv-triptych">{collective.items.map(s=><article class="sv-item" id={s.id} aria-labelledby={`${s.id}-name`}>
-   <figure class="sv-lotus"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="petals" d={petals}/><path class="heart" d={heart}/></svg><div><img src={`/assets/services/stock/${s.image}.webp`} width={s.width} height={s.height} alt={s.alt} loading="lazy" style={`object-position:${s.focus}`}/></div></figure>
+   <figure class="sv-lotus"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="petals" d={petals}/><path class="heart" d={heart}/></svg><div><img src={`/assets/services/stock/${s.image}.webp`} width={s.width} height={s.height} alt={s.alt} loading="lazy" style={`object-position:${s.focus};transform-origin:${s.focus};scale:${s.zoom}`}/></div></figure>
    <div class="sv-copy"><h3 id={`${s.id}-name`}>{s.name}</h3><p class="sv-tagline">{s.tagline}</p>{s.text.map(p=><p>{p}</p>)}</div>
   </article>)}</div>
  </section>
 
 </div>
 <script>
-import { lotusHeart, lotusPath } from '../../data/lotus';
 const root=document.querySelector<HTMLElement>('.sv');
 if(root){
- const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
- const door=root.querySelector<HTMLElement>('[data-door]')!,stage=door.querySelector<HTMLElement>('.sv-door-stage')!,photo=door.querySelector<HTMLElement>('.sv-door-photo')!,petals=door.querySelector<SVGPathElement>('.sv-door-petals path')!,line=door.querySelector<SVGPathElement>('.sv-door-line path')!,doorCopy=door.querySelector<HTMLElement>('.sv-door-copy')!,title=door.querySelector('h1')!;
- const thread=root.querySelector<HTMLElement>('[data-thread]')!,threadPath=thread.querySelector<SVGPathElement>('path')!,header=document.querySelector<HTMLElement>('.site-header')!;
- const items=[...root.querySelectorAll<HTMLElement>('.sv-item')];
- const mix=(a:number,b:number,t:number)=>a+(b-a)*t,clamp=(n:number)=>Math.max(0,Math.min(1,n));
- let W=0,H=0,doorTop=0,travel=1,small=0,middle=0,threadTop=0,threadHeight=1,length=0,queued=false;
- const draw=()=>{
-  queued=false;
-  const t=still?0:clamp((scrollY-doorTop)/travel),p=clamp(t/.72),e=p*p*(3-2*p),radius=mix(small,Math.hypot(W,H)/2/lotusHeart*1.04,e),y=mix(middle,H/2,e);
-  photo.style.clipPath=`path('${lotusPath(W/2,y,radius)}')`;
-  line.setAttribute('d',lotusPath(W/2,y,radius+9));
-  petals.setAttribute('d',lotusPath(W/2,y,radius*1.13+9,.5));
-  if(!still){
-   title.style.opacity=String(1-clamp(p*2.4));
-   const c=clamp((t-.55)/.2);doorCopy.style.opacity=String(c);doorCopy.style.visibility=c>0?'visible':'hidden';
-   threadPath.style.strokeDashoffset=String(length*(1-clamp((scrollY+innerHeight*.72-threadTop)/threadHeight)));
-  }
- };
- const queue=()=>{if(!queued){queued=true;requestAnimationFrame(draw);}};
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches,narrow=matchMedia('(max-width:900px)');
+ const thread=root.querySelector<HTMLElement>('[data-thread]')!,line=thread.querySelector<SVGPathElement>('.sv-thread path')!;
+ let top=0,height=1,length=0,queued=false;
+ // The gold line is drawn down the page as you scroll.
+ const draw=()=>{queued=false;if(!still)line.style.strokeDashoffset=String(length*(1-Math.max(0,Math.min(1,(scrollY+innerHeight*.72-top)/height))));};
  const measure=()=>{
-  if(!root.offsetHeight)return;
-  root.style.setProperty('--head',`${header.offsetHeight}px`);
-  W=stage.clientWidth;H=photo.offsetHeight;doorTop=door.getBoundingClientRect().top+scrollY-header.offsetHeight;travel=Math.max(1,door.offsetHeight-stage.offsetHeight);
-  const top=title.offsetTop+title.offsetHeight+22;small=Math.min(W*.4,(H-top-26)/2/1.09);middle=top+(H-top)/2;
-  const box=thread.getBoundingClientRect();let d='',first=0,last=0;
-  [...thread.querySelectorAll<HTMLElement>('.sv-lotus')].forEach((a,i)=>{const r=a.getBoundingClientRect(),cx=r.left-box.left+r.width/2,t=r.top-box.top-14,b=r.bottom-box.top;if(!i){d=`M${cx} ${t}`;first=t;}else{const gap=t-last;d+=`C${prevX} ${last+gap*.75} ${cx} ${t-gap*.75} ${cx} ${t}`;}d+=`V${b}`;prevX=cx;last=b;});
-  threadPath.setAttribute('d',d);length=threadPath.getTotalLength();threadPath.style.strokeDasharray=still?'none':String(length);threadTop=box.top+scrollY+first;threadHeight=Math.max(1,last-first);
-  draw();
+  const box=thread.getBoundingClientRect();let d='',first=0,last=0,px=0;
+  thread.querySelectorAll<HTMLElement>('.sv-lotus').forEach((a,i)=>{
+   const r=a.getBoundingClientRect(),x=r.left-box.left+r.width/2,t=r.top-box.top,b=r.bottom-box.top,gap=t-last;
+   if(!i){d=`M${x} ${t-14}`;first=t;}
+   // On phones the line leaves the lotus, runs down the margin beside the words, then returns to the next lotus.
+   else if(narrow.matches){const m=-15;d+=`C${px} ${last+34} ${m} ${last+6} ${m} ${last+62}V${t-62}C${m} ${t-6} ${x} ${t-34} ${x} ${t}`;}
+   else d+=`C${px} ${last+gap*.75} ${x} ${t-gap*.75} ${x} ${t}`;
+   d+=`V${b}`;px=x;last=b;
+  });
+  line.setAttribute('d',d);length=line.getTotalLength();line.style.strokeDasharray=still?'none':String(length);top=box.top+scrollY+first;height=Math.max(1,last-first);draw();
  };
- let prevX=0;
  if(!still){
   root.classList.add('is-live');
   const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-in');seen.unobserve(e.target);}}),{rootMargin:'0px 0px -18% 0px'});
-  items.forEach(i=>seen.observe(i));
-  addEventListener('scroll',queue,{passive:true});
+  root.querySelectorAll('.sv-item').forEach(i=>seen.observe(i));
+  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(draw);}},{passive:true});
  }
  measure();new ResizeObserver(measure).observe(root);document.fonts.ready.then(measure);
 }
 </script>
 <style>
-.sv{--head:106px;--gold:#d99a4e;--deep:#35211c;--gutter:max(40px,calc((100vw - 1180px)/2));overflow-x:clip}
+.sv{--lotus:580px;--gold:#d99a4e;--deep:#35211c;--gutter:max(40px,calc((100vw - 1260px)/2));overflow-x:clip}
 .sv-defs{position:absolute}.sv ul{list-style:none;margin:0;padding:0}
-.sv-door-stage{position:relative;overflow:hidden;background:linear-gradient(#3a1b1066,#3a1b1000 60%),#d9a35c url('/assets/services/stock/sky.webp') 50% 45%/cover}
-.sv-door h1{position:relative;padding-top:clamp(26px,5vh,56px);text-align:center;font-size:clamp(3.4rem,7.6vw,7rem);line-height:1;color:#fff6ea;text-shadow:0 2px 30px #3a1b1080}
-.sv-door-photo{position:absolute;inset:0;height:calc(100svh - var(--head));clip-path:circle(30vmin at 50% 60%)}.sv-door-photo img{width:100%;height:100%;object-fit:cover;object-position:62% 60%}
-.sv-door-line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.sv-door-line path{fill:none;stroke:#ffe0b0;stroke-width:1.5}
-.sv-door-petals{position:absolute;inset:0;width:100%;height:100%}.sv-door-petals path{fill:#ffd9b33d;stroke:#ffe0b0;stroke-width:1.5}
-.sv-door-stage{min-height:calc(100svh - var(--head))}
-.sv-door-copy{position:absolute;inset:auto 0 0;padding:110px 24px clamp(36px,8vh,80px);text-align:center;color:#fff;background:linear-gradient(0deg,#2b1710f2,#2b1710c9 55%,transparent)}
-.sv-door-copy h2{max-width:17ch;margin:0 auto 24px;font-size:clamp(2.3rem,4.6vw,4.2rem)}
-.sv-door-copy ul{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 34px;max-width:900px;margin:auto}.sv-door-copy a{display:block;padding:8px 0;font:400 1.2rem/1.3 var(--serif);color:#ffd9ae;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:6px;transition:text-decoration-color .2s}.sv-door-copy a:hover{text-decoration-color:currentColor}
-.sv.is-live .sv-door{height:calc(240svh - var(--head))}.sv.is-live .sv-door-stage{position:sticky;top:var(--head)}
-
 .sv-lotus{position:relative;aspect-ratio:1}.sv-lotus>div{position:absolute;inset:5%;overflow:hidden;clip-path:url(#sv-lotus);background:#e9c9a2}.sv-lotus img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
 .sv-lotus>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.sv-lotus path{stroke:var(--gold);stroke-width:1.5;vector-effect:non-scaling-stroke}.sv-lotus .petals{fill:url(#sv-petal);fill-opacity:.38;transform-origin:50px 50px}.sv-lotus .heart{fill:var(--cream);transform:translate(50px,50px) scale(.94) translate(-50px,-50px)}
-.sv-item{scroll-margin-top:calc(var(--head) + 30px)}.sv-item:hover .sv-lotus img{transform:scale(1.045)}
+.sv-item{scroll-margin-top:30px}.sv-item:hover .sv-lotus img{transform:scale(1.045)}
 .sv-copy p{max-width:58ch;line-height:1.8;color:#5a4b42}.sv-copy h3{font-size:clamp(2.2rem,3.6vw,3.4rem);margin-bottom:18px;color:#40231a}.sv-copy .sv-tagline{font:400 1.3rem/1.45 var(--serif);color:var(--rust);margin-bottom:14px}
 .sv-terms{display:flex;flex-wrap:wrap;gap:18px 26px;margin-top:28px!important}.sv-terms li{display:grid;justify-items:center;gap:8px;font:400 1.12rem/1.2 var(--serif);color:var(--rust)}.sv-terms img{width:52px;height:52px}
 
 .sv-path{position:relative;padding:130px var(--gutter) 150px;overflow:hidden}
 .sv-items{position:relative;display:grid;gap:130px}
-.sv-thread{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.sv-thread path{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round}
-.sv-path .sv-item{position:relative;display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:clamp(50px,8vw,120px);align-items:center}
-.sv-path .sv-item:nth-of-type(even){grid-template-columns:minmax(0,1fr) minmax(0,500px)}.sv-path .sv-item:nth-of-type(even) .sv-lotus{order:2}
+.sv-thread{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.sv-thread path{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linecap:round}
+.sv-path .sv-item{position:relative;display:grid;grid-template-columns:minmax(0,var(--lotus)) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:center}
+.sv-path .sv-item:nth-of-type(even){grid-template-columns:minmax(0,1fr) minmax(0,var(--lotus))}.sv-path .sv-item:nth-of-type(even) .sv-lotus{order:2}
 .sv-bloom{position:absolute;width:420px;height:420px;opacity:.2;animation:sv-turn 90s linear infinite}.sv-bloom-a{right:-210px;top:60px}.sv-bloom-b{left:-210px;bottom:12%;animation-direction:reverse}
 @keyframes sv-turn{to{transform:rotate(1turn)}}
 
-.sv-stage{padding:110px var(--gutter) 130px;background:radial-gradient(ellipse 70% 45% at 50% 38%,#7a4326 0,transparent 100%),var(--deep)}
+.sv-stage{--gutter:max(32px,calc((100vw - 1400px)/2));padding:110px var(--gutter) 130px;background:radial-gradient(ellipse 70% 45% at 50% 38%,#7a4326 0,transparent 100%),var(--deep)}
 .sv-stage h2{max-width:16ch;margin:0 auto 84px;text-align:center;color:#ffecd8}
-.sv-triptych{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(34px,4.5vw,64px);align-items:start}
-.sv-stage .sv-copy{padding-top:32px}.sv-stage .sv-copy h3{font-size:2rem;color:#fff3e6;margin-bottom:12px}.sv-stage .sv-copy p{font-size:.95rem;line-height:1.75;color:#e4cfbd}.sv-stage .sv-copy .sv-tagline{font-size:1.15rem;color:#ffbd80}
+.sv-triptych{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(26px,3vw,44px);align-items:start}
+.sv-stage .sv-copy{padding:32px clamp(0px,1.2vw,18px) 0}.sv-stage .sv-copy h3{font-size:2rem;color:#fff3e6;margin-bottom:12px}.sv-stage .sv-copy p{font-size:.95rem;line-height:1.75;color:#e4cfbd}.sv-stage .sv-copy .sv-tagline{font-size:1.15rem;color:#ffbd80}
 
 .is-live .sv-item:not(.is-in) .sv-lotus img{transform:scale(1.22)}
 .is-live .sv-lotus>*{transition:opacity .8s ease,scale 1.3s cubic-bezier(.2,.8,.2,1)}.is-live .sv-item:not(.is-in) .sv-lotus>*{opacity:0;scale:.72}.is-live .sv-lotus .petals{transition:transform 1.7s cubic-bezier(.2,.8,.2,1) .1s}.is-live .sv-item:not(.is-in) .petals{transform:rotate(-22.5deg)}
@@ -121,12 +86,10 @@ if(root){
 .sv-triptych .sv-item:nth-child(2) :is(img,svg,div){transition-delay:.18s}.sv-triptych .sv-item:nth-child(3) :is(img,svg,div){transition-delay:.36s}
 
 @media(max-width:900px){
- .sv{--head:73px;--gutter:28px}
- .sv-path{padding-block:90px 100px}.sv-thread{display:none}.sv-items{gap:84px}
+ .sv,.sv-stage{--gutter:30px}
+ .sv-path{padding-block:90px 100px}.sv-thread path{stroke-width:2}.sv-items{gap:84px}
  .sv-path .sv-item,.sv-path .sv-item:nth-of-type(even){grid-template-columns:1fr;gap:34px}.sv-path .sv-item:nth-of-type(even) .sv-lotus{order:0}
- .sv-lotus{width:min(100%,440px);margin-inline:auto}.sv-bloom{width:260px;height:260px}.sv-bloom-a{right:-150px}.sv-bloom-b{left:-150px}
+ .sv-lotus{width:min(100% + 36px,540px);margin-inline:-18px;justify-self:center}.sv-bloom{width:260px;height:260px}.sv-bloom-a{right:-150px}.sv-bloom-b{left:-150px}
  .sv-stage{padding-block:80px 90px}.sv-stage h2{margin-bottom:64px}.sv-triptych{grid-template-columns:1fr;gap:74px}
- .sv-door-copy a{font-size:1.1rem;padding:6px 0}.sv-door-copy ul{gap:2px 24px}
 }
-@media(prefers-reduced-motion:reduce){.sv-door-copy{position:relative;margin-top:calc(100svh - var(--head) - 60px);background:#2b1710}}
 </style>

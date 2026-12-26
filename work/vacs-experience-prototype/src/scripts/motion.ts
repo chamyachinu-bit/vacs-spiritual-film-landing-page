@@ -4,7 +4,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
  const kinds:[string,string][]=[
   ['m-ink','.section h2,.reading-section>h2,.way-section h2,.member-access h2,.bio-chapter h3'],
   ['m-soak','.about-art img,.purpose-card>img,.value-image,.way-art'],
-  ['m-rise','.about-copy>p,.pillars article,.pillar-details article,.why-list article,.values-lines p,.person,.partner-mark,.contribute-item,.footer-grid>div,.join .shell>div'],
+  ['m-rise','.about-copy>p,.approach>p,.pillars article,.pillar-details article,.why-list article,.values-lines p,.person,.partner-mark,.contribute-item,.footer-grid>div,.join .shell>div'],
   ['m-map','.services-map'],
  ];
  const seen=new IntersectionObserver(entries=>entries.forEach(({isIntersecting,target})=>{
