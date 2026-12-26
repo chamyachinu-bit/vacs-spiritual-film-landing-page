@@ -1,53 +1,33 @@
 ---
+// Golden thread is the chosen design. Phones get the content-first Simple layout,
+// which can also be seen on a wide screen at /our-services?design=simple.
 import GoldenThread from './services/GoldenThread.astro';
 import Simple from './services/Simple.astro';
-import LotusWheel from './services/LotusWheel.astro';
-import TempleCorridor from './services/TempleCorridor.astro';
-import PaintedStorybook from './services/PaintedStorybook.astro';
 import { contribute } from '../data/content';
-const designs = [['thread','Golden thread'],['simple','Simple'],['lotus','Lotus wheel'],['corridor','Temple corridor'],['painted','Painted storybook']];
 ---
 <div class="services-designs" id="service-index" data-design="thread">
- <script is:inline>
- (()=>{const r=document.currentScript.parentElement,ok=['thread','simple','lotus','corridor','painted'];let d=new URLSearchParams(location.search).get('design');
- if(!ok.includes(d)){try{d=localStorage.getItem('vacs-services-page')}catch{}}
- if(ok.includes(d))r.dataset.design=d;})();
- </script>
+ <script is:inline>if(new URLSearchParams(location.search).get('design')==='simple')document.currentScript.parentElement.dataset.design='simple';</script>
  <div data-panel="thread"><GoldenThread/></div>
  <div data-panel="simple"><Simple/></div>
- <div data-panel="lotus"><LotusWheel/></div>
- <div data-panel="corridor"><TempleCorridor/></div>
- <div data-panel="painted"><PaintedStorybook/></div>
  <section class="join paper" aria-label="Take part"><div class="shell">{[contribute[0],contribute[2]].map(c=><div><p>{c.text}</p><button class="button" type="button" data-intent={c.intent}>{c.action}</button></div>)}</div></section>
- <label class="picker"><span>Page design</span><select data-picker>{designs.map(([id,name])=><option value={id}>{name}</option>)}</select></label>
 </div>
 <script>
 const root=document.querySelector<HTMLElement>('.services-designs');
 if(root){
- const select=root.querySelector<HTMLSelectElement>('[data-picker]')!;select.value=root.dataset.design!;
  const header=document.querySelector<HTMLElement>('.site-header')!,head=()=>root.style.setProperty('--head',`${header.offsetHeight}px`);head();addEventListener('resize',head);
- // A link such as /our-services#creative-films lands on that service in whichever design is showing.
+ // A link such as /our-services#creative-films lands on that service.
  const arrive=()=>{
   const id=location.hash.slice(1);if(!/^[a-z-]+$/.test(id))return;
   const design=root.dataset.design==='thread'&&matchMedia('(max-width:900px)').matches?'simple':root.dataset.design!,item=design==='thread'?document.getElementById(id):root.querySelector<HTMLElement>(`[data-panel=${design}] [data-item=${id}]`);if(!item)return;
-  if(design==='lotus'){const n=[...item.parentElement!.children].indexOf(item);root.querySelector<HTMLButtonElement>(`[data-label="${n}"]`)?.click();return;}
-  const corridor=item.closest<HTMLElement>('[data-corridor]');
-  if(corridor){const view=corridor.querySelector<HTMLElement>('.view')!,x=Math.min(item.getBoundingClientRect().left-corridor.querySelector('.walk')!.getBoundingClientRect().left,corridor.classList.contains('is-walking')?corridor.offsetHeight-view.offsetHeight:Infinity);if(corridor.classList.contains('is-walking'))scrollTo({top:corridor.getBoundingClientRect().top+scrollY-header.offsetHeight+x,behavior:'instant'});else view.scrollTo({left:x,behavior:'instant'});return;}
   scrollTo({top:item.getBoundingClientRect().top+scrollY-header.offsetHeight-24,behavior:'instant'});
  };
+ addEventListener('hashchange',arrive);
  if(location.hash)document.fonts.ready.then(()=>requestAnimationFrame(()=>requestAnimationFrame(arrive)));
- select.addEventListener('change',()=>{
-  root.dataset.design=select.value;
-  try{localStorage.setItem('vacs-services-page',select.value)}catch{}
-  const url=new URL(location.href);url.searchParams.set('design',select.value);url.hash='';history.replaceState(null,'',url);
-  scrollTo({top:0,behavior:'instant'});
- });
 }
 </script>
 <style>
 .services-designs{--head:106px}[data-panel]{display:none}
-[data-design=thread]>[data-panel=thread],[data-design=simple]>[data-panel=simple],[data-design=lotus]>[data-panel=lotus],[data-design=corridor]>[data-panel=corridor],[data-design=painted]>[data-panel=painted]{display:block}
+[data-design=thread]>[data-panel=thread],[data-design=simple]>[data-panel=simple]{display:block}
 .join{padding:90px 0}.join .shell{display:grid;grid-template-columns:1fr 1fr;gap:40px 90px;max-width:1080px}.join .shell>div{display:flex;flex-direction:column;align-items:flex-start;gap:26px}.join p{flex:1;max-width:52ch;color:#5a4b42}
-.picker{position:fixed;z-index:70;right:18px;bottom:18px;display:flex;align-items:center;gap:12px;padding:6px 8px 6px 18px;border:1px solid #cdae92;border-radius:999px;background:#fffaf4;color:var(--ink);box-shadow:0 8px 28px #2a181340;font-size:.85rem}.picker select{min-height:40px;padding:0 12px;border:0;border-radius:999px;background:var(--rust);color:#fff;font-weight:600;cursor:pointer}
-@media(max-width:900px){[data-design=thread]>[data-panel=thread]{display:none}[data-design=thread]>[data-panel=simple]{display:block}.services-designs{--head:73px}.join{padding:70px 0 100px}.join .shell{grid-template-columns:1fr}.picker{right:12px;bottom:12px}.picker span{display:none}.picker{padding:4px}}
+@media(max-width:900px){[data-design=thread]>[data-panel=thread]{display:none}[data-design=thread]>[data-panel=simple]{display:block}.services-designs{--head:73px}.join{padding:70px 0}.join .shell{grid-template-columns:1fr}}
 </style>

@@ -64,5 +64,11 @@
   "creator": "VACS",
   "license": "Own photo",
   "source": "public/gallery"
+ },
+ "lotus-outline": {
+  "title": "Lotus Shaped Outline Frame (traced and adapted)",
+  "creator": "OpenClipart",
+  "license": "CC0",
+  "source": "https://freesvg.org/lotus-shaped-outline-frame"
  }
 }
