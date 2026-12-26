@@ -14,7 +14,8 @@ function csv(text: string): string[][] {
   if (value || row.length) { row.push(value); rows.push(row); }
   return rows;
 }
-const rows = csv(source.split('\f')[1]);
+// Windows checkouts use \r\n; the section splitting below expects \n.
+const rows = csv(source.replace(/\r\n/g, '\n').split('\f')[1]);
 const revised = (section: string, page?: string) => {
   let currentPage = '';
   return rows.find(r => {
@@ -67,7 +68,7 @@ contribute[2].text = 'To partner for holistic well-being of your institution, sc
 export const architecture = [
   { name: 'Home', href: '/', style: 'plain', links: [] },
   { name: 'About Us', href: '/about-us', style: 'about', links: [['Our story', '/about-us#introduction'], ['Pillars', '/about-us#pillars'], ['Vision & Mission', '/about-us#vision-mission'], ['Values', '/about-us#values'], ['Why VACS', '/about-us#why-vacs']] },
-  { name: 'About Visionary', href: '/visionary', style: 'plain', links: [] },
+  { name: 'About Our Visionary', href: '/visionary', style: 'plain', links: [] },
   { name: 'Our Services', href: '/our-services', style: 'plain', links: [] },
   { name: 'Our Members', href: '/our-members', style: 'people', links: [['Our Collaborators', '/our-members#collaborators'], ['VACS Family', '/our-members#vacs-family']] },
   { name: 'Contribute', href: '/contribute', style: 'actions', links: [['Volunteer', '/contribute#volunteer'], ['Partner', '/contribute#collaborate'], ['Donate', '/donate']] },

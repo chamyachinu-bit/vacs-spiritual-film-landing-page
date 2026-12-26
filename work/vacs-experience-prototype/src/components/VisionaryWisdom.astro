@@ -21,6 +21,7 @@ const {id='visionary-quote-slides',label='Wisdom quotes',speakers=false,quotes=w
    {quotes.map((quote,i)=><button type="button" data-quote-index={i} aria-label={speakers&&quote.attribution?quote.attribution.replace(/^—\s*/,''):`Quote ${i+1}`} aria-controls={id} aria-current={i===0?'true':undefined}>{speakers&&quote.attribution?.replace(/^—\s*/,'')}</button>)}
   </div>}
   <button class="quote-arrow" type="button" data-step="1" aria-label="Next quote" aria-controls={id}>→</button>
+  {!speakers&&<button class="quote-arrow quote-play" type="button" data-play aria-label="Pause slideshow" hidden><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path class="pause" d="M2 1h3v10H2zM7 1h3v10H7z"/><path class="play" d="M2.5 1 11 6l-8.5 5z"/></svg></button>}
   <span class="sr-only" data-quote-announcement role="status"></span>
  </div>}
 </div>
@@ -57,6 +58,26 @@ document.querySelectorAll<HTMLElement>('[data-quote-reel]').forEach(root=>{
   select(index+(event.key==='ArrowRight'?1:-1));
   if(dots.includes(event.target as HTMLButtonElement))dots[index].focus();
  });
+ // The quotes change by themselves. They wait while someone is reading (pointer or keyboard focus on them)
+ // or while they are off screen; reduced motion starts paused.
+ const play=toolbar.querySelector<HTMLButtonElement>('[data-play]');
+ if(play){
+  let playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,hovered=false,seen=false,timer=0;
+  const schedule=()=>{
+   clearTimeout(timer);
+   if(!playing||hovered||!seen||document.hidden||root.querySelector(':focus-visible:not([data-play])'))return;
+   timer=window.setTimeout(()=>{select(index+1,false);schedule();},Math.min(11000,4500+slides[index].innerText.length*28));
+  };
+  const show=()=>{play.dataset.state=playing?'playing':'paused';play.setAttribute('aria-label',playing?'Pause slideshow':'Play slideshow');schedule();};
+  play.hidden=false;show();
+  play.addEventListener('click',()=>{playing=!playing;show();});
+  root.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){hovered=true;schedule();}});
+  root.addEventListener('pointerleave',()=>{hovered=false;schedule();});
+  ['click','keyup','touchend','focusin'].forEach(name=>root.addEventListener(name,schedule,{passive:true}));
+  root.addEventListener('focusout',()=>setTimeout(schedule));
+  document.addEventListener('visibilitychange',schedule);
+  new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;schedule();},{threshold:.4}).observe(root);
+ }
  let touch:{x:number;y:number}|undefined;
  stage.addEventListener('touchstart',event=>{
   const point=event.touches[0];
@@ -81,13 +102,14 @@ document.querySelectorAll<HTMLElement>('[data-quote-reel]').forEach(root=>{
 .quote-stage figcaption{margin-top:1rem;color:#f4bd9b;font-size:.86rem}
 [data-enhanced] .quote-stage{display:grid;align-items:center;touch-action:pan-y pinch-zoom}
 [data-enhanced] figure{grid-area:1/1;visibility:hidden}
-[data-enhanced] figure[data-active]{visibility:visible;animation:quote-in .28s ease-out}
-@keyframes quote-in{from{opacity:.35;transform:translateY(4px)}}
+[data-enhanced] figure[data-active]{visibility:visible;animation:quote-in .6s ease-out}
+@keyframes quote-in{from{opacity:0;transform:translateX(14px)}}
 .quote-toolbar{display:flex;align-items:center;justify-content:center;gap:clamp(.2rem,1.3vw,.8rem);padding-top:.25rem}
 .quote-toolbar[hidden]{display:none}
 .quote-toolbar button{display:grid;place-items:center;min-height:44px;color:#ffe0cc;cursor:pointer;background:transparent}
 .quote-arrow{width:44px;border:1px solid #efad7a80;border-radius:50%;font-size:1.2rem;flex:none}
 .quote-arrow:hover{background:#efad7a25}
+.quote-play{border-color:transparent}.quote-play svg{fill:currentColor}.quote-play[data-state=playing] .play,.quote-play[data-state=paused] .pause{display:none}.quote-play[hidden]{display:none}
 .quote-petals{display:flex;justify-content:center;flex-wrap:wrap}
 .quote-petals button{width:clamp(24px,3vw,32px);border:0}
 .quote-petals button::after{content:'';display:block;width:12px;height:3px;background:#b68970}
