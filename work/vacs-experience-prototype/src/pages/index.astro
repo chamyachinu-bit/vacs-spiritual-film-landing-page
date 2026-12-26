@@ -12,7 +12,7 @@ const headline:[string,boolean][]='Nurturing & nourishing the *creative *mind of
 const petals=[[12,16,19,0],[31,11,24,-9],[52,18,21,-14],[68,13,26,-4],[83,20,18,-11],[94,12,23,-18]];
 ---
 <Base home>
- <section class="hero" id="hero" aria-labelledby="hero-title"><div class="silk" aria-hidden="true"></div><div class="petals" aria-hidden="true">{petals.map(([x,size,time,wait])=><i style={`--x:${x}%;--s:${size}px;--d:${time}s;--w:${wait}s`}></i>)}</div><div class="shell hero-copy"><p class="eyebrow">{content.hero.eyebrow}</p><h1 id="hero-title">{headline.map(([word,accent],i)=><><span class="word" style={`--i:${i}`}>{accent?<span><em>{word}</em></span>:<span>{word}</span>}</span>{' '}</>)}</h1><p class="hero-lede"><span>{content.hero.first}</span><strong>{content.hero.second}</strong></p><div class="hero-actions"><a class="button" href="/about-us">Know More</a><a class="button ghost" href="/our-services">Our Services</a></div><a class="text-link explore" href="#about">Explore <span aria-hidden="true">↓</span></a></div></section>
+ <section class="hero" id="hero" aria-labelledby="hero-title"><div class="silk hero-art" aria-hidden="true"><picture><source media="(max-width:900px)" srcset="/assets/generated/cover-quiet-light-mobile.webp" width="840" height="1050"/><img src="/assets/generated/cover-quiet-light.webp" alt="" width="1983" height="793" fetchpriority="high"/></picture></div><div class="petals" aria-hidden="true">{petals.map(([x,size,time,wait])=><i style={`--x:${x}%;--s:${size}px;--d:${time}s;--w:${wait}s`}></i>)}</div><div class="shell hero-copy"><p class="eyebrow">{content.hero.eyebrow}</p><h1 id="hero-title">{headline.map(([word,accent],i)=><><span class="word" style={`--i:${i}`}>{accent?<span><em>{word}</em></span>:<span>{word}</span>}</span>{' '}</>)}</h1><p class="hero-lede"><span>{content.hero.first}</span><strong>{content.hero.second}</strong></p><div class="hero-actions"><a class="button" href="/about-us">Know More</a><a class="button ghost" href="/our-services">Our Services</a></div><a class="text-link explore" href="#about">Explore <span aria-hidden="true">↓</span></a></div></section>
  <About/><Visionary/><Gallery/><Services/>
  <Partners/>
  <Members/><Contribute/>
@@ -22,4 +22,22 @@ const petals=[[12,16,19,0],[31,11,24,-9],[52,18,21,-14],[68,13,26,-4],[83,20,18,
 .silk{position:absolute;inset:-16px -26px;background:inherit;transition:translate 1.2s cubic-bezier(.2,.7,.2,1)}.petals{position:absolute;inset:0;overflow:hidden;pointer-events:none}.hero{position:relative;min-height:calc(100svh - 108px);display:flex;align-items:center;padding:70px 0 85px;background:var(--cream) url('/assets/generated/hero-damask-cinema-v3.webp') center 46%/cover no-repeat;overflow:hidden}.hero-copy{position:relative}.hero .eyebrow{margin-bottom:30px}.hero h1{max-width:1080px;font-size:clamp(3.6rem,5.1vw,5.8rem);line-height:1.045;letter-spacing:-.045em}.hero h1 em{color:#c94320}.hero-lede{display:grid;gap:4px;max-width:790px;margin:26px 0;color:#513b32;font-size:1.02rem}.hero-lede strong{font:400 clamp(1.45rem,2.15vw,1.95rem)/1.3 var(--serif);color:#9b3f22}.hero-actions{display:flex;gap:14px}.explore{margin-top:23px;font-size:.6rem}.partners[hidden]{display:none}.partner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:30px}.partner-grid :global(a){display:grid;place-items:center;padding:25px;position:relative}.partner-grid :global(img){filter:grayscale(1);opacity:.75;transition:filter .25s,opacity .25s}.partner-grid :global(a:after){content:'';position:absolute;inset:0;pointer-events:none;background:url('/assets/extracted/paper-texture.webp') center/250px;mix-blend-mode:multiply;opacity:.08}.partner-grid :global(a:hover img),.partner-grid :global(a:focus-visible img){filter:none;opacity:1}
 @media(max-width:900px){.hero{background-image:url('/assets/generated/hero-mobile.webp');min-height:calc(100svh - 72px);background-position:center}.hero-copy{max-width:740px}.hero h1{font-size:clamp(3rem,6.5vw,4.25rem)}.hero-lede{font-size:.95rem}}
 @media(max-width:600px){.hero{padding:100px 0 100px}.hero .eyebrow{max-width:32ch;font-size:.59rem;line-height:1.7;margin-bottom:25px}.hero h1{max-width:12ch;font-size:clamp(2.6rem,10.7vw,3.3rem);line-height:1.07}.hero-lede{margin:24px 0 0;max-width:32ch;font-size:.9rem;line-height:1.6}.hero-lede strong{font-size:1.3rem;margin-top:7px}.hero-actions,.explore{display:none}}
+</style>
+<style>
+.hero{background:#fff8ee;isolation:isolate;padding-block:clamp(3rem,7vh,6rem)}
+.hero-copy{z-index:1;width:min(100% - 2.5rem,1240px);max-width:none}
+.hero-copy>*{max-width:min(52%,38rem)}
+.hero h1{max-width:min(54%,40rem);font-size:clamp(2.8rem,4.35vw,5rem);line-height:1.04;text-wrap:balance}
+.hero .eyebrow{margin-bottom:1.15rem}
+.hero-lede{margin:1.25rem 0;max-width:min(48%,32rem)}
+.hero-art{inset:0 0 0 48%;background:none;pointer-events:none;overflow:hidden;mask-image:linear-gradient(to right,transparent,#000 17%)}
+.hero-art img{position:absolute;right:0;top:50%;width:190%;max-width:none;height:auto;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 16%,#000 86%,transparent)}
+@media(max-width:900px){
+ .hero{flex-direction:column;align-items:stretch;min-height:0;padding:2.6rem 0 0}
+ .hero-copy{order:-1}
+ .hero-copy>*,.hero h1,.hero-lede{max-width:35rem}
+ .hero h1{font-size:clamp(2.5rem,7.4vw,4rem)}
+ .hero-art{position:relative;inset:auto;align-self:center;width:min(100%,460px);aspect-ratio:4/5;mask-image:none;translate:none!important}
+ .hero-art img{position:static;width:100%;height:100%;transform:none;mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+}
 </style>
