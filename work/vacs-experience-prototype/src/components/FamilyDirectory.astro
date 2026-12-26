@@ -7,7 +7,7 @@ const portraits: Record<string, {src: string; full?: string; position?: string}>
 // then photo only, then no photo yet. People move up as their quote or photo is added.
 const quotes = new Map(family.quotes.map(q=>[q.member,q.text.split(/\n\s*\n/)]));
 const rank = (name: string) => !portraits[name] ? 2 : quotes.has(name) ? 0 : 1;
-const people = [...trustees.filter(t=>!('homeOnly' in t)).map(t=>t.name),...family.members].sort((a,b)=>rank(a)-rank(b));
+const people = [...trustees.filter(t=>!('hideFromFamilyWall' in t)).map(t=>t.name),...family.members].sort((a,b)=>rank(a)-rank(b));
 const slots = people.map(name=>({name, portrait:portraits[name], quote:quotes.get(name)}));
 const frameStyles = [['mosaic','Editorial mosaic'],['petal','Petal cuts'],['inlay','Copper inlay'],['film','Film mounts']];
 // Each row sets its own starting column and length; tile dimensions stay consistent.
